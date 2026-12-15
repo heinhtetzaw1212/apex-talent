@@ -268,6 +268,13 @@ section[id],#fields,#top{scroll-margin-top:78px}
 @keyframes tabIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .tab-anim{animation:tabIn .45s cubic-bezier(.22,.8,.3,1) both}
 
+.login-err{color:var(--bad);font-weight:700;font-size:14px;min-height:24px;margin-top:10px}
+button:disabled{opacity:.55;cursor:wait}
+.msg-unread{border-color:var(--gold)!important;background:#fffdf6}
+.msg-body{white-space:pre-wrap;font-size:14.5px;margin-top:8px;color:var(--ink)}
+.backend-ok{color:var(--ok);font-weight:700}
+.backend-err{color:var(--bad);font-weight:700}
+
 /* ---------- site text editor ---------- */
 .tx-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
 .tx-toolbar .grow{flex:1;min-width:190px}
@@ -739,9 +746,14 @@ footer{background-color:var(--navy);color:#aebedd}
           <div class="frow"><label class="fl" for="ctName" data-i18n="ctNameL">お名前</label><input type="text" id="ctName" autocomplete="name"></div>
           <div class="frow"><label class="fl" for="ctCompany" data-i18n="ctCompanyL">会社名（任意）</label><input type="text" id="ctCompany" autocomplete="organization"></div>
         </div>
+        <div class="frow2">
+          <div class="frow"><label class="fl" for="ctEmail" data-i18n="ctEmailL">メールアドレス（任意）</label><input type="email" id="ctEmail" autocomplete="email"></div>
+          <div class="frow"><label class="fl" for="ctPhone" data-i18n="ctPhoneL">電話番号（任意）</label><input type="tel" id="ctPhone" autocomplete="tel"></div>
+        </div>
         <div class="frow"><label class="fl" for="ctMsg" data-i18n="ctMsgL">メッセージ</label><textarea id="ctMsg"></textarea></div>
-        <button type="submit" class="btn btn-navy" style="width:100%" data-i18n="ctSend">メッセージをコピーする</button>
-        <p class="note" style="margin-top:10px" data-i18n="ctNote">ボタンを押すとメッセージがコピーされます。LINEやメールに貼り付けてお送りください。</p>
+        <button type="submit" class="btn btn-gold" style="width:100%" id="ctSendBtn" data-i18n="ctSend">送信する</button>
+        <button type="button" class="btn btn-line" style="width:100%;margin-top:10px" id="ctCopyBtn" data-i18n="ctCopy">メッセージをコピーする</button>
+        <p class="note" style="margin-top:10px" data-i18n="ctNote">送信するとApex Talentに直接届きます。LINEやメールで送りたい場合はコピーも使えます。</p>
       </form>
     </div>
   </section>
@@ -788,27 +800,32 @@ footer{background-color:var(--navy);color:#aebedd}
     </div>
   </div>
 
-  <!-- PIN gate -->
+  <!-- Admin login (Supabase Auth) -->
   <div class="wrap" id="pinGate">
     <form class="pin-box" id="pinForm">
       <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/4QBYRXhpZgAATU0AKgAAAAgAAgESAAMAAAABAAEAAIdpAAQAAAABAAAAJgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAFKKADAAQAAAABAAAFKAAAAAD/4QnIaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLwA8P3hwYWNrZXQgYmVnaW49Iu+7vyIgaWQ9Ilc1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCI/PiA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA2LjAuMCI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOklwdGM0eG1wRXh0PSJodHRwOi8vaXB0Yy5vcmcvc3RkL0lwdGM0eG1wRXh0LzIwMDgtMDItMjkvIiBJcHRjNHhtcEV4dDpEaWdpdGFsU291cmNlVHlwZT0iaHR0cDovL2N2LmlwdGMub3JnL25ld3Njb2Rlcy9kaWdpdGFsc291cmNldHlwZS90cmFpbmVkQWxnb3JpdGhtaWNNZWRpYSIvPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDw/eHBhY2tldCBlbmQ9InciPz4A/9sAQwAIBgYHBgUIBwcHCQkICgwUDQwLCwwZEhMPFB0aHx4dGhwcICQuJyAiLCMcHCg3KSwwMTQ0NB8nOT04MjwuMzQy/9sAQwEJCQkMCwwYDQ0Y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" alt="Apex Talent">
       <h2 data-i18n="adPinTitle">管理者ログイン</h2>
-      <p class="note" data-i18n="adPinLead">候補者管理ダッシュボードです。PINを入力してください。</p>
-      <div class="frow"><input type="password" id="pinInput" class="pin-input" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••"></div>
-      <button type="submit" class="btn btn-gold" style="width:100%" data-i18n="adPinBtn">ログイン</button>
-      <p class="note" style="margin-top:16px" data-i18n="adPinHint">初回ログイン用PIN：2580（ログイン後、設定タブで必ず変更してください）</p>
+      <p class="note" data-i18n="adPinLead">候補者管理ダッシュボードです。管理者メールアドレスとパスワードでログインしてください。</p>
+      <div class="frow" style="text-align:left"><label class="fl" for="loginEmail" data-i18n="adLoginEmail">メールアドレス</label>
+      <input type="email" id="loginEmail" autocomplete="username" required></div>
+      <div class="frow" style="text-align:left"><label class="fl" for="loginPassword" data-i18n="adLoginPassword">パスワード</label>
+      <input type="password" id="loginPassword" autocomplete="current-password" required></div>
+      <button type="submit" class="btn btn-gold" style="width:100%" id="loginBtn" data-i18n="adPinBtn">ログイン</button>
+      <p class="login-err" id="loginError" role="alert"></p>
+      <p class="note" data-i18n="adPinHint">アカウントは管理者のみです。新規登録はできません。</p>
     </form>
   </div>
 
   <!-- Dashboard -->
   <div class="wrap admin-main hidden" id="dashboard">
-    <div class="help-box" data-i18n="adDeviceNote">⚠ 候補者データはこの端末のブラウザ内にのみ保存されます。他の端末とは共有されません。定期的に「設定」タブからバックアップ（JSON）を書き出してください。</div>
+    <div class="help-box" id="backendNote">⚠ 候補者データはこの端末のブラウザ内にのみ保存されます。他の端末とは共有されません。定期的に「設定」タブからバックアップ（JSON）を書き出してください。</div>
     <div class="atabs">
       <button type="button" data-tab="candidates" class="on" data-i18n="adTabCand">候補者管理</button>
       <button type="button" data-tab="jobs" data-i18n="adTabJobs">求人管理</button>
+      <button type="button" data-tab="messages" id="messagesTabBtn">メッセージ</button>
       <button type="button" data-tab="text" data-i18n="adTabText">サイト文章</button>
       <button type="button" data-tab="settings" data-i18n="adTabSettings">設定・バックアップ</button>
-      <button type="button" id="lockBtn" style="margin-left:auto" data-i18n="adLock">🔒 ロック</button>
+      <button type="button" id="lockBtn" style="margin-left:auto" data-i18n="adLock">ログアウト</button>
     </div>
 
     <!-- Candidates tab -->
@@ -835,6 +852,16 @@ footer{background-color:var(--navy);color:#aebedd}
       </div>
       <div id="jobFormWrap"></div>
       <div class="cand-list" id="adminJobList"></div>
+    </div>
+
+    <!-- Messages tab -->
+    <div id="tab-messages" class="hidden">
+      <div class="toolbar">
+        <p class="note grow" data-i18n="adMsgNote">お問い合わせフォームから届いたメッセージです。</p>
+        <button type="button" class="btn btn-line btn-sm" id="refreshMsgBtn" data-i18n="adRefresh">再読み込み</button>
+      </div>
+      <div class="cand-list" id="msgList"></div>
+      <div id="msgEmpty" class="empty-box hidden" data-i18n="adMsgEmpty">メッセージはまだありません。</div>
     </div>
 
     <!-- Site text tab -->
@@ -869,11 +896,12 @@ footer{background-color:var(--navy);color:#aebedd}
     <div id="tab-settings" class="hidden">
       <div class="grid2">
         <form class="panel" id="pinChangeForm">
-          <h2 data-i18n="adPinChangeT">PINの変更</h2>
-          <p class="note" data-i18n="adPinChangeD">4〜12桁の数字を設定してください。</p>
-          <div class="frow" style="margin-top:14px"><label class="fl" data-i18n="adPinNew">新しいPIN</label><input type="password" id="newPin" inputmode="numeric" maxlength="12"></div>
-          <div class="frow"><label class="fl" data-i18n="adPinNew2">新しいPIN（確認）</label><input type="password" id="newPin2" inputmode="numeric" maxlength="12"></div>
-          <button type="submit" class="btn btn-navy btn-sm" data-i18n="adPinChangeBtn">PINを変更する</button>
+          <h2 data-i18n="adPinChangeT">パスワード変更</h2>
+          <p class="note" data-i18n="adPinChangeD">新しいパスワード（6文字以上）を設定してください。</p>
+          <p class="note" id="accountEmail" style="margin-top:8px;font-weight:700"></p>
+          <div class="frow" style="margin-top:14px"><label class="fl" data-i18n="adPinNew">新しいパスワード</label><input type="password" id="newPin" autocomplete="new-password"></div>
+          <div class="frow"><label class="fl" data-i18n="adPinNew2">新しいパスワード（確認）</label><input type="password" id="newPin2" autocomplete="new-password"></div>
+          <button type="submit" class="btn btn-navy btn-sm" data-i18n="adPinChangeBtn">パスワードを変更する</button>
         </form>
         <div class="panel">
           <h2 data-i18n="adBackupT">バックアップ</h2>
@@ -883,9 +911,10 @@ footer{background-color:var(--navy);color:#aebedd}
             <label class="btn btn-line btn-sm" style="cursor:pointer"><span data-i18n="adImportJson">JSONを読み込む</span><input type="file" id="importJsonFile" accept=".json,application/json" class="hidden"></label>
           </div>
           <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-          <h2 style="font-size:17px" data-i18n="adDangerT">データの削除</h2>
-          <p class="note" data-i18n="adDangerD">この端末の候補者・求人データをすべて削除します。元に戻せません。</p>
-          <div class="form-acts"><button type="button" class="btn danger btn-sm" id="wipeBtn" data-i18n="adWipe">全データを削除</button></div>
+          <h2 style="font-size:17px" data-i18n="adDangerT">旧データの移行</h2>
+          <p class="note" data-i18n="adDangerD">この端末に旧バージョンの候補者・求人データが残っている場合、共有バックエンドへ移行できます（同じ候補者IDはスキップ）。</p>
+          <p class="note" id="migrateInfo" style="margin-top:6px;font-weight:700"></p>
+          <div class="form-acts"><button type="button" class="btn btn-line btn-sm" id="migrateBtn" data-i18n="adWipe">旧データを移行する</button></div>
         </div>
       </div>
     </div>
@@ -936,23 +965,23 @@ ja:{
  ctTitle:"お問い合わせ",ctLead:"採用のご相談、求人への応募、エンジニア登録など、お気軽にご連絡ください。日本語・英語・ミャンマー語で対応します。",
  ctCardT:"対応言語・分野",ctCard1:"日本語 / English / မြန်မာဘာသာ",ctCard2:"施工管理・CAD・プラント・電気設備",ctCard3:"関東エリアを中心に全国対応",
  ctTypeL:"お問い合わせ種別",ctTypeCompany:"企業さま（採用のご相談）",ctTypeCand:"エンジニアの方（求人・登録）",ctTypeOther:"その他",
- ctNameL:"お名前",ctCompanyL:"会社名（任意）",ctMsgL:"メッセージ",ctSend:"メッセージをコピーする",
- ctNote:"ボタンを押すとメッセージがコピーされます。LINEやメールに貼り付けてお送りください。",
+ ctNameL:"お名前",ctCompanyL:"会社名（任意）",ctMsgL:"メッセージ",ctSend:"送信する",
+ ctNote:"送信するとApex Talentに直接届きます。LINEやメールで送りたい場合はコピーも使えます。",
  ctCopied:"コピーしました。LINEやメールに貼り付けてお送りください。",
  footTag:"ミャンマー人エンジニアの人材紹介",
  /* admin */
- adExit:"サイトに戻る",adPinTitle:"管理者ログイン",adPinLead:"候補者管理ダッシュボードです。PINを入力してください。",
- adPinBtn:"ログイン",adPinHint:"初回ログイン用PIN：2580（ログイン後、設定タブで必ず変更してください）",adPinWrong:"PINが違います",
- adDeviceNote:"⚠ 候補者データはこの端末のブラウザ内にのみ保存されます。他の端末とは共有されません。定期的に「設定」タブからバックアップ（JSON）を書き出してください。",
- adTabCand:"候補者管理",adTabJobs:"求人管理",adTabSettings:"設定・バックアップ",adLock:"🔒 ロック",
+ adExit:"サイトに戻る",adPinTitle:"管理者ログイン",adPinLead:"候補者管理ダッシュボードです。管理者メールアドレスとパスワードでログインしてください。",
+ adPinBtn:"ログイン",adPinHint:"アカウントは管理者のみです。新規登録はできません。",adPinWrong:"ログインできませんでした。メールアドレスとパスワードを確認してください。",
+ adDeviceNote:"共有バックエンドに接続中。候補者・求人・サイト文章・メッセージは相方の方と共有されます。",
+ adTabCand:"候補者管理",adTabJobs:"求人管理",adTabSettings:"設定・バックアップ",adLock:"ログアウト",
  adSearchPh:"名前・ID・電話・メールで検索",adExportCsv:"CSV書き出し",adAddCand:"＋ 候補者を追加",
  adCandEmpty:"候補者はまだ登録されていません。「＋ 候補者を追加」から登録してください。",
  adJobsNote:"ここで登録・公開した求人がトップページの「求人情報」に表示されます。",adAddJob:"＋ 求人を追加",
- adPinChangeT:"PINの変更",adPinChangeD:"4〜12桁の数字を設定してください。",adPinNew:"新しいPIN",adPinNew2:"新しいPIN（確認）",adPinChangeBtn:"PINを変更する",
- adPinChanged:"PINを変更しました",adPinMismatch:"PINが一致しないか、4桁未満です",
- adBackupT:"バックアップ",adBackupD:"候補者・求人データをJSONファイルに書き出します。別の端末で読み込むこともできます（CVファイルは含まれません）。",
+ adPinChangeT:"パスワード変更",adPinChangeD:"新しいパスワード（6文字以上）を設定してください。",adPinNew:"新しいパスワード",adPinNew2:"新しいパスワード（確認）",adPinChangeBtn:"パスワードを変更する",
+ adPinChanged:"パスワードを変更しました",adPinMismatch:"パスワードが一致しないか、6文字未満です",
+ adBackupT:"バックアップ",adBackupD:"共有バックエンドの候補者・求人データをJSONファイルに書き出します（CVファイル本体は含まれません）。読み込むとバックエンドに追加されます。",
  adExportJson:"JSONを書き出す",adImportJson:"JSONを読み込む",adImported:"データを読み込みました",adImportFail:"読み込みに失敗しました。ファイルを確認してください。",
- adDangerT:"データの削除",adDangerD:"この端末の候補者・求人データをすべて削除します。元に戻せません。",adWipe:"全データを削除",
+ adDangerT:"旧データの移行",adDangerD:"この端末に旧バージョンの候補者・求人データが残っている場合、共有バックエンドへ移行できます（同じ候補者IDはスキップ）。",adWipe:"旧データを移行する",
  adWipeConfirm:"本当に全データを削除しますか？もう一度押すと削除します。",adWiped:"全データを削除しました",
  adAll:"すべて",adTotal:"候補者 合計",adEdit:"編集",adDelete:"削除",adSave:"保存する",adCancel:"キャンセル",
  adDelConfirm:"削除しますか？もう一度押すと削除します。",adSaved:"保存しました",adDeleted:"削除しました",
@@ -961,8 +990,8 @@ ja:{
  fVisa:"在留資格（ビザ）",fVisaExpiry:"ビザ期限",fLocation:"現在の居住地",fPhone:"電話番号",fEmail:"メール",
  fField:"分野",fExp:"経験年数",fCurrentJob:"現在の仕事・勤務先",fStart:"勤務開始可能時期",fSalary:"希望給与",
  fStatus:"ステータス",fIntroduced:"紹介先企業",fNotes:"メモ",fCv:"CVファイル（履歴書・職務経歴書）",fCvNotes:"CVメモ",
- adCvHint:"PDF等を添付できます（約2MBまで、この端末内に保存）。",adCvView:"CVを開く / ダウンロード",adCvRemove:"CVを削除",
- adCvTooBig:"ファイルが大きすぎます（約2MBまで）。CVファイル名だけメモ欄に記録してください。",
+ adCvHint:"PDF等を添付できます（10MBまで、共有ストレージに保存）。",adCvView:"CVを開く / ダウンロード",adCvRemove:"CVを削除",
+ adCvTooBig:"ファイルが大きすぎます（10MBまで）。",
  adAge:"歳",adYears:"年",adNoCv:"CV未添付",
  adNewJob:"求人を新規登録",adEditJob:"求人を編集",
  jTitleJa:"求人タイトル（日本語）",jTitleEn:"求人タイトル（English）",jTitleMy:"求人タイトル（မြန်မာ）",
@@ -1009,22 +1038,22 @@ en:{
  ctTitle:"Contact",ctLead:"Hiring consultation, job applications, engineer registration — contact us anytime. We respond in Japanese, English and Myanmar.",
  ctCardT:"Languages & fields",ctCard1:"Japanese / English / မြန်မာဘာသာ",ctCard2:"Construction management, CAD, plant, electrical & MEP",ctCard3:"Kanto area mainly, nationwide possible",
  ctTypeL:"Inquiry type",ctTypeCompany:"Company (hiring consultation)",ctTypeCand:"Engineer (jobs / registration)",ctTypeOther:"Other",
- ctNameL:"Your name",ctCompanyL:"Company (optional)",ctMsgL:"Message",ctSend:"Copy message",
- ctNote:"Pressing the button copies your message. Paste it into LINE or email to send.",
+ ctNameL:"Your name",ctCompanyL:"Company (optional)",ctMsgL:"Message",ctSend:"Send",
+ ctNote:"Sending delivers your message directly to Apex Talent. You can also copy it for LINE or email.",
  ctCopied:"Copied. Paste it into LINE or email to send.",
  footTag:"Recruitment of Myanmar engineers",
- adExit:"Back to site",adPinTitle:"Admin Login",adPinLead:"Candidate management dashboard. Enter your PIN.",
- adPinBtn:"Log in",adPinHint:"First-time PIN: 2580 (change it in the Settings tab after logging in)",adPinWrong:"Wrong PIN",
- adDeviceNote:"⚠ Candidate data is stored only in this device’s browser and is not shared with other devices. Export a JSON backup regularly from the Settings tab.",
- adTabCand:"Candidates",adTabJobs:"Jobs",adTabSettings:"Settings & Backup",adLock:"🔒 Lock",
+ adExit:"Back to site",adPinTitle:"Admin Login",adPinLead:"Candidate management dashboard. Log in with your admin email and password.",
+ adPinBtn:"Log in",adPinHint:"Admin accounts only. Public sign-up is not available.",adPinWrong:"Login failed. Check your email and password.",
+ adDeviceNote:"Connected to the shared backend. Candidates, jobs, site text and messages are shared with your partner.",
+ adTabCand:"Candidates",adTabJobs:"Jobs",adTabSettings:"Settings & Backup",adLock:"Log out",
  adSearchPh:"Search by name, ID, phone, email",adExportCsv:"Export CSV",adAddCand:"＋ Add candidate",
  adCandEmpty:"No candidates yet. Use “＋ Add candidate” to register one.",
  adJobsNote:"Jobs you publish here appear in “Open Positions” on the homepage.",adAddJob:"＋ Add job",
- adPinChangeT:"Change PIN",adPinChangeD:"Set a 4–12 digit number.",adPinNew:"New PIN",adPinNew2:"New PIN (confirm)",adPinChangeBtn:"Change PIN",
- adPinChanged:"PIN changed",adPinMismatch:"PINs don’t match or are shorter than 4 digits",
- adBackupT:"Backup",adBackupD:"Export candidate and job data as a JSON file. You can import it on another device (CV files are not included).",
+ adPinChangeT:"Change password",adPinChangeD:"Set a new password (6+ characters).",adPinNew:"New password",adPinNew2:"New password (confirm)",adPinChangeBtn:"Change password",
+ adPinChanged:"Password changed",adPinMismatch:"Passwords don’t match or are shorter than 6 characters",
+ adBackupT:"Backup",adBackupD:"Export candidates and jobs from the shared backend as JSON (CV files themselves are not included). Importing adds data to the backend.",
  adExportJson:"Export JSON",adImportJson:"Import JSON",adImported:"Data imported",adImportFail:"Import failed. Check the file.",
- adDangerT:"Delete data",adDangerD:"Delete all candidate and job data on this device. This cannot be undone.",adWipe:"Delete all data",
+ adDangerT:"Migrate old data",adDangerD:"If this device still holds candidate/job data from the old version, migrate it to the shared backend (duplicate candidate IDs are skipped).",adWipe:"Migrate old data",
  adWipeConfirm:"Really delete everything? Press again to confirm.",adWiped:"All data deleted",
  adAll:"All",adTotal:"Total candidates",adEdit:"Edit",adDelete:"Delete",adSave:"Save",adCancel:"Cancel",
  adDelConfirm:"Delete? Press again to confirm.",adSaved:"Saved",adDeleted:"Deleted",
@@ -1033,8 +1062,8 @@ en:{
  fVisa:"Visa type",fVisaExpiry:"Visa expiry",fLocation:"Current location",fPhone:"Phone",fEmail:"Email",
  fField:"Field",fExp:"Years of experience",fCurrentJob:"Current job / employer",fStart:"Earliest start",fSalary:"Desired salary",
  fStatus:"Status",fIntroduced:"Introduced to",fNotes:"Notes",fCv:"CV file (résumé)",fCvNotes:"CV notes",
- adCvHint:"Attach a PDF etc. (up to ~2MB, stored on this device).",adCvView:"Open / download CV",adCvRemove:"Remove CV",
- adCvTooBig:"File too large (~2MB max). Record the CV file name in the notes instead.",
+ adCvHint:"Attach a PDF etc. (up to 10MB, stored in shared storage).",adCvView:"Open / download CV",adCvRemove:"Remove CV",
+ adCvTooBig:"File too large (10MB max).",
  adAge:"y/o",adYears:"yrs",adNoCv:"No CV attached",
  adNewJob:"Add job",adEditJob:"Edit job",
  jTitleJa:"Job title (Japanese)",jTitleEn:"Job title (English)",jTitleMy:"Job title (မြန်မာ)",
@@ -1081,22 +1110,22 @@ my:{
  ctTitle:"ဆက်သွယ်ရန်",ctLead:"အလုပ်ခန့်ရန် တိုင်ပင်ခြင်း၊ အလုပ်လျှောက်ထားခြင်း၊ အင်ဂျင်နီယာစာရင်းသွင်းခြင်း စသည်တို့ကို အချိန်မရွေး ဆက်သွယ်နိုင်ပါသည်။ ဂျပန်၊ အင်္ဂလိပ်နှင့် မြန်မာဘာသာဖြင့် ပြန်ကြားပေးပါသည်။",
  ctCardT:"ဘာသာစကားနှင့် နယ်ပယ်များ",ctCard1:"ဂျပန် / English / မြန်မာဘာသာ",ctCard2:"ဆောက်လုပ်ရေးစီမံခန့်ခွဲမှု၊ CAD၊ Plant၊ လျှပ်စစ်နှင့် MEP",ctCard3:"Kanto ဒေသအဓိက၊ တစ်နိုင်ငံလုံး ဖြစ်နိုင်",
  ctTypeL:"မေးမြန်းမှုအမျိုးအစား",ctTypeCompany:"ကုမ္ပဏီ (အလုပ်ခန့်ရန် တိုင်ပင်ခြင်း)",ctTypeCand:"အင်ဂျင်နီယာ (အလုပ် / စာရင်းသွင်းခြင်း)",ctTypeOther:"အခြား",
- ctNameL:"အမည်",ctCompanyL:"ကုမ္ပဏီအမည် (မထည့်လည်းရ)",ctMsgL:"မက်ဆေ့ချ်",ctSend:"မက်ဆေ့ချ်ကို ကူးယူရန်",
- ctNote:"ခလုတ်နှိပ်လျှင် မက်ဆေ့ချ်ကို ကူးယူပေးပါမည်။ LINE သို့မဟုတ် အီးမေးလ်တွင် ကပ်ပြီး ပို့ပါ။",
+ ctNameL:"အမည်",ctCompanyL:"ကုမ္ပဏီအမည် (မထည့်လည်းရ)",ctMsgL:"မက်ဆေ့ချ်",ctSend:"ပို့ရန်",
+ ctNote:"ပို့လိုက်လျှင် Apex Talent သို့ တိုက်ရိုက်ရောက်ပါမည်။ LINE သို့မဟုတ် အီးမေးလ်အတွက် ကူးယူ၍လည်း ရပါသည်။",
  ctCopied:"ကူးယူပြီးပါပြီ။ LINE သို့မဟုတ် အီးမေးလ်တွင် ကပ်ပြီး ပို့ပါ။",
  footTag:"မြန်မာအင်ဂျင်နီယာများ မိတ်ဆက်ပေးခြင်း",
- adExit:"ဝက်ဘ်ဆိုက်သို့ ပြန်ရန်",adPinTitle:"Admin Login",adPinLead:"ကိုယ်စားလှယ်လောင်း စီမံခန့်ခွဲမှု Dashboard ဖြစ်သည်။ PIN ထည့်ပါ။",
- adPinBtn:"Login ဝင်ရန်",adPinHint:"ပထမဆုံး PIN: 2580 (Login ဝင်ပြီးနောက် Settings တွင် ပြောင်းပါ)",adPinWrong:"PIN မှားနေပါသည်",
- adDeviceNote:"⚠ ကိုယ်စားလှယ်လောင်းဒေတာများကို ဤစက်ပစ္စည်း၏ browser အတွင်း၌သာ သိမ်းဆည်းထားပြီး အခြားစက်များနှင့် မမျှဝေပါ။ Settings မှ JSON backup ကို ပုံမှန်ထုတ်ယူပါ။",
- adTabCand:"ကိုယ်စားလှယ်လောင်းများ",adTabJobs:"အလုပ်များ",adTabSettings:"Settings နှင့် Backup",adLock:"🔒 Lock",
+ adExit:"ဝက်ဘ်ဆိုက်သို့ ပြန်ရန်",adPinTitle:"Admin Login",adPinLead:"ကိုယ်စားလှယ်လောင်း စီမံခန့်ခွဲမှု Dashboard ဖြစ်သည်။ Admin email နှင့် password ဖြင့် Login ဝင်ပါ။",
+ adPinBtn:"Login ဝင်ရန်",adPinHint:"Admin အကောင့်များသာ ဖြစ်သည်။ အသစ်စာရင်းသွင်း၍ မရပါ။",adPinWrong:"Login မရပါ။ Email နှင့် password ကို စစ်ဆေးပါ။",
+ adDeviceNote:"မျှဝေ backend နှင့် ချိတ်ဆက်ထားပါသည်။ ကိုယ်စားလှယ်လောင်းများ၊ အလုပ်များ၊ စာသားများနှင့် မက်ဆေ့ချ်များကို လုပ်ဖော်ကိုင်ဖက်နှင့် မျှဝေထားပါသည်။",
+ adTabCand:"ကိုယ်စားလှယ်လောင်းများ",adTabJobs:"အလုပ်များ",adTabSettings:"Settings နှင့် Backup",adLock:"ထွက်ရန်",
  adSearchPh:"အမည်၊ ID၊ ဖုန်း၊ အီးမေးလ်ဖြင့် ရှာရန်",adExportCsv:"CSV ထုတ်ရန်",adAddCand:"＋ ကိုယ်စားလှယ်လောင်း ထည့်ရန်",
  adCandEmpty:"ကိုယ်စားလှယ်လောင်း မရှိသေးပါ။ “＋ ထည့်ရန်” မှ စာရင်းသွင်းပါ။",
  adJobsNote:"ဤနေရာတွင် ဖော်ပြထားသော အလုပ်များသည် ပင်မစာမျက်နှာ၏ “အလုပ်အကိုင်များ” တွင် ပေါ်လာပါမည်။",adAddJob:"＋ အလုပ်ထည့်ရန်",
- adPinChangeT:"PIN ပြောင်းရန်",adPinChangeD:"ဂဏန်း ၄–၁၂ လုံး သတ်မှတ်ပါ။",adPinNew:"PIN အသစ်",adPinNew2:"PIN အသစ် (အတည်ပြု)",adPinChangeBtn:"PIN ပြောင်းရန်",
- adPinChanged:"PIN ပြောင်းပြီးပါပြီ",adPinMismatch:"PIN မကိုက်ညီပါ သို့မဟုတ် ၄ လုံးထက် နည်းနေပါသည်",
- adBackupT:"Backup",adBackupD:"ကိုယ်စားလှယ်လောင်းနှင့် အလုပ်ဒေတာများကို JSON ဖိုင်အဖြစ် ထုတ်ယူပါ။ အခြားစက်တွင် ပြန်သွင်းနိုင်ပါသည် (CV ဖိုင်များ မပါဝင်ပါ)။",
+ adPinChangeT:"Password ပြောင်းရန်",adPinChangeD:"Password အသစ် (၆ လုံးနှင့်အထက်) သတ်မှတ်ပါ။",adPinNew:"Password အသစ်",adPinNew2:"Password အသစ် (အတည်ပြု)",adPinChangeBtn:"Password ပြောင်းရန်",
+ adPinChanged:"Password ပြောင်းပြီးပါပြီ",adPinMismatch:"Password မကိုက်ညီပါ သို့မဟုတ် ၆ လုံးထက် နည်းနေပါသည်",
+ adBackupT:"Backup",adBackupD:"မျှဝေ backend မှ ကိုယ်စားလှယ်လောင်းနှင့် အလုပ်ဒေတာများကို JSON အဖြစ် ထုတ်ယူပါ (CV ဖိုင်ကိုယ်တိုင် မပါဝင်ပါ)။ သွင်းလိုက်လျှင် backend သို့ ထပ်ထည့်ပါမည်။",
  adExportJson:"JSON ထုတ်ရန်",adImportJson:"JSON သွင်းရန်",adImported:"ဒေတာ သွင်းပြီးပါပြီ",adImportFail:"သွင်း၍ မရပါ။ ဖိုင်ကို စစ်ဆေးပါ။",
- adDangerT:"ဒေတာ ဖျက်ရန်",adDangerD:"ဤစက်ရှိ ကိုယ်စားလှယ်လောင်းနှင့် အလုပ်ဒေတာအားလုံးကို ဖျက်ပါမည်။ ပြန်ယူ၍ မရပါ။",adWipe:"ဒေတာအားလုံး ဖျက်ရန်",
+ adDangerT:"ဒေတာဟောင်း ရွှေ့ရန်",adDangerD:"ဤစက်တွင် version ဟောင်း၏ ကိုယ်စားလှယ်လောင်းနှင့် အလုပ်ဒေတာများ ကျန်နေလျှင် မျှဝေ backend သို့ ရွှေ့နိုင်ပါသည် (ID တူသည်များကို ကျော်သွားပါမည်)။",adWipe:"ဒေတာဟောင်း ရွှေ့ရန်",
  adWipeConfirm:"အမှန်တကယ် ဖျက်မှာလား? အတည်ပြုရန် ထပ်နှိပ်ပါ။",adWiped:"ဒေတာအားလုံး ဖျက်ပြီးပါပြီ",
  adAll:"အားလုံး",adTotal:"ကိုယ်စားလှယ်လောင်း စုစုပေါင်း",adEdit:"ပြင်ရန်",adDelete:"ဖျက်ရန်",adSave:"သိမ်းရန်",adCancel:"ပယ်ဖျက်ရန်",
  adDelConfirm:"ဖျက်မှာလား? အတည်ပြုရန် ထပ်နှိပ်ပါ။",adSaved:"သိမ်းပြီးပါပြီ",adDeleted:"ဖျက်ပြီးပါပြီ",
@@ -1105,8 +1134,8 @@ my:{
  fVisa:"ဗီဇာအမျိုးအစား",fVisaExpiry:"ဗီဇာသက်တမ်း",fLocation:"လက်ရှိနေထိုင်ရာနေရာ",fPhone:"ဖုန်း",fEmail:"အီးမေးလ်",
  fField:"နယ်ပယ်",fExp:"အတွေ့အကြုံနှစ်",fCurrentJob:"လက်ရှိအလုပ် / ကုမ္ပဏီ",fStart:"အစောဆုံး စတင်နိုင်သည့်အချိန်",fSalary:"လိုချင်သောလစာ",
  fStatus:"အခြေအနေ",fIntroduced:"မိတ်ဆက်ပေးခဲ့သောကုမ္ပဏီ",fNotes:"မှတ်ချက်",fCv:"CV ဖိုင်",fCvNotes:"CV မှတ်ချက်",
- adCvHint:"PDF စသည် တွဲနိုင်ပါသည် (၂MB ခန့်အထိ၊ ဤစက်တွင် သိမ်းဆည်း)။",adCvView:"CV ဖွင့်ရန် / Download",adCvRemove:"CV ဖျက်ရန်",
- adCvTooBig:"ဖိုင်ကြီးလွန်းပါသည် (၂MB အများဆုံး)။ CV ဖိုင်အမည်ကိုသာ မှတ်ချက်တွင် ရေးပါ။",
+ adCvHint:"PDF စသည် တွဲနိုင်ပါသည် (10MB အထိ၊ မျှဝေသိုလှောင်ခန်းတွင် သိမ်းဆည်း)။",adCvView:"CV ဖွင့်ရန် / Download",adCvRemove:"CV ဖျက်ရန်",
+ adCvTooBig:"ဖိုင်ကြီးလွန်းပါသည် (10MB အများဆုံး)။",
  adAge:"နှစ်",adYears:"နှစ်",adNoCv:"CV မတွဲထားပါ",
  adNewJob:"အလုပ်အသစ် ထည့်ရန်",adEditJob:"အလုပ် ပြင်ရန်",
  jTitleJa:"အလုပ်ခေါင်းစဉ် (ဂျပန်)",jTitleEn:"အလုပ်ခေါင်းစဉ် (English)",jTitleMy:"အလုပ်ခေါင်းစဉ် (မြန်မာ)",
@@ -1137,7 +1166,7 @@ Object.assign(I18N.ja,{
  statJlptLabel:"JLPT",statDegreeLabel:"DEGREE",statFieldLabel:"FIELD",
  adTabText:"サイト文章",jDescEn:"仕事内容・条件（English）",jDescMy:"仕事内容・条件（မြန်မာ）",
  txTitle:"サイト文章の編集",
- txLead:"ウェブサイトのすべての文章を、日本語・English・မြန်မာの3言語で編集できます。入力すると自動で保存され、サイトにすぐ反映されます。保存先はこの端末のブラウザ内です。別の端末や相方の方と共有する場合は、文章JSONを書き出して相手の端末で読み込んでください。求人のタイトル・内容は「求人管理」タブで編集できます。",
+ txLead:"ဝက်ဘ်ဆိုက်၏ စာသားအားလုံးကို ဂျပန်၊ English နှင့် မြန်မာဘာသာသုံးမျိုးလုံးဖြင့် ပြင်နိုင်ပါသည်။ ရိုက်ထည့်လိုက်သည်နှင့် မျှဝေ backend တွင် အလိုအလျောက် သိမ်းဆည်းပြီး လာရောက်ကြည့်ရှုသူအားလုံးနှင့် လုပ်ဖော်ကိုင်ဖက်အတွက် ချက်ချင်း ပေါ်လာပါမည်။ အလုပ်ခေါင်းစဉ်နှင့် အကြောင်းအရာများကို Jobs tab တွင် ပြင်နိုင်ပါသည်။",
  txHtmlNote:"※ heroTitle の <span class=\"gold\">…</span> は文字を金色にするタグです。消さずに残してください。",
  txSearchPh:"文章・キー名で検索（例：hero、求人、မြန်မာ）",txAllLangs:"3言語すべて",txModifiedOnly:"変更済みのみ",
  txExport:"文章JSONを書き出す",txImport:"文章JSONを読み込む",txResetAll:"すべて初期値に戻す",txReset:"初期値に戻す",
@@ -1204,10 +1233,56 @@ Object.assign(I18N.my,{
  grpContact:"ဆက်သွယ်ရန်နှင့် Footer",grpAdmin:"Admin",grpCandForm:"ကိုယ်စားလှယ်လောင်း Form",
  grpJobForm:"အလုပ် Form",grpStatus:"အခြေအနေနှင့် နယ်ပယ်အမည်များ",grpOther:"အခြား"
 });
+Object.assign(I18N.ja,{
+ adLoginEmail:"メールアドレス",adLoginPassword:"パスワード",adTabMessages:"メッセージ",
+ adMsgNote:"お問い合わせフォームから届いたメッセージです。",adMsgEmpty:"メッセージはまだありません。",
+ adMarkRead:"既読にする",adMarkUnread:"未読に戻す",adUnread:"未読",adRead:"既読",adReply:"メールで返信",adRefresh:"再読み込み",
+ adLoading:"バックエンドから読み込み中…",adBackendError:"バックエンドに接続できません。時間をおいて再読み込みしてください。入力中の内容は保持されています。",
+ adSaveFail:"保存に失敗しました。通信を確認してもう一度お試しください。",adLoadFail:"読み込みに失敗しました。",
+ adJobsEmpty:"求人はまだ登録されていません。公開求人がない間、トップページにはサンプル求人が表示されます。",
+ adMigrateNone:"この端末に旧データはありません。",adMigrated:"旧データを移行しました。",
+ adLocalData:"この端末の旧データ：候補者 {c} 件・求人 {j} 件",
+ ctEmailL:"メールアドレス（任意）",ctPhoneL:"電話番号（任意）",ctCopy:"メッセージをコピーする",
+ ctSent:"送信しました。ありがとうございます。",ctSendFail:"送信できませんでした。内容は保持されています。コピーしてLINEやメールでお送りください。",
+ ctRequired:"お名前とメッセージを入力してください。",
+ jReqJa:"応募条件（日本語）",jReqEn:"応募条件（English）",jReqMy:"応募条件（မြန်မာ）",jobReq:"応募条件",
+ txSaveFail:"保存に失敗しました。「保存する」で再試行してください。"
+});
+Object.assign(I18N.en,{
+ adLoginEmail:"Email",adLoginPassword:"Password",adTabMessages:"Messages",
+ adMsgNote:"Messages sent from the contact form.",adMsgEmpty:"No messages yet.",
+ adMarkRead:"Mark read",adMarkUnread:"Mark unread",adUnread:"Unread",adRead:"Read",adReply:"Reply by email",adRefresh:"Reload",
+ adLoading:"Loading from backend…",adBackendError:"Cannot reach the backend. Please reload in a moment. Anything you typed is kept.",
+ adSaveFail:"Save failed. Check your connection and try again.",adLoadFail:"Loading failed.",
+ adJobsEmpty:"No jobs registered yet. While no jobs are published, sample jobs are shown on the homepage.",
+ adMigrateNone:"No old data on this device.",adMigrated:"Old data migrated.",
+ adLocalData:"Old data on this device: {c} candidates, {j} jobs",
+ ctEmailL:"Email (optional)",ctPhoneL:"Phone (optional)",ctCopy:"Copy message",
+ ctSent:"Sent. Thank you.",ctSendFail:"Sending failed. Your text is kept — please copy it and send via LINE or email.",
+ ctRequired:"Please enter your name and a message.",
+ jReqJa:"Requirements (Japanese)",jReqEn:"Requirements (English)",jReqMy:"Requirements (မြန်မာ)",jobReq:"Requirements",
+ txSaveFail:"Save failed. Press Save to retry."
+});
+Object.assign(I18N.my,{
+ adLoginEmail:"Email",adLoginPassword:"Password",adTabMessages:"မက်ဆေ့ချ်များ",
+ adMsgNote:"ဆက်သွယ်ရန်ဖောင်မှ ရောက်လာသော မက်ဆေ့ချ်များ ဖြစ်သည်။",adMsgEmpty:"မက်ဆေ့ချ် မရှိသေးပါ။",
+ adMarkRead:"ဖတ်ပြီးအဖြစ် မှတ်ရန်",adMarkUnread:"မဖတ်ရသေးအဖြစ် ပြန်ထားရန်",adUnread:"မဖတ်ရသေး",adRead:"ဖတ်ပြီး",adReply:"Email ဖြင့် ပြန်ရန်",adRefresh:"ပြန်ဖွင့်ရန်",
+ adLoading:"Backend မှ ဖွင့်နေပါသည်…",adBackendError:"Backend နှင့် ချိတ်ဆက်၍ မရပါ။ ခဏနေမှ ပြန်ဖွင့်ပါ။ ရိုက်ထားသောအရာများ ကျန်နေပါမည်။",
+ adSaveFail:"သိမ်း၍ မရပါ။ ဆက်သွယ်မှုကို စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။",adLoadFail:"ဖွင့်၍ မရပါ။",
+ adJobsEmpty:"အလုပ် မသွင်းရသေးပါ။ ဖော်ပြထားသောအလုပ် မရှိသရွေ့ ပင်မစာမျက်နှာတွင် နမူနာအလုပ်များ ပေါ်နေပါမည်။",
+ adMigrateNone:"ဤစက်တွင် ဒေတာဟောင်း မရှိပါ။",adMigrated:"ဒေတာဟောင်း ရွှေ့ပြီးပါပြီ။",
+ adLocalData:"ဤစက်ရှိ ဒေတာဟောင်း — ကိုယ်စားလှယ်လောင်း {c} ဦး၊ အလုပ် {j} ခု",
+ ctEmailL:"Email (မထည့်လည်းရ)",ctPhoneL:"ဖုန်း (မထည့်လည်းရ)",ctCopy:"မက်ဆေ့ချ်ကို ကူးယူရန်",
+ ctSent:"ပို့ပြီးပါပြီ။ ကျေးဇူးတင်ပါသည်။",ctSendFail:"ပို့၍ မရပါ။ စာသားကျန်နေပါမည် — ကူးယူပြီး LINE သို့မဟုတ် Email ဖြင့် ပို့ပါ။",
+ ctRequired:"အမည်နှင့် မက်ဆေ့ချ် ထည့်ပါ။",
+ jReqJa:"လိုအပ်ချက်များ (ဂျပန်)",jReqEn:"လိုအပ်ချက်များ (English)",jReqMy:"လိုအပ်ချက်များ (မြန်မာ)",jobReq:"လိုအပ်ချက်များ",
+ txSaveFail:"သိမ်း၍ မရပါ။ Save နှိပ်ပြီး ထပ်ကြိုးစားပါ။"
+});
 var DEFAULT_I18N=JSON.parse(JSON.stringify(I18N));
 var textOverrides={ja:{},en:{},my:{}};
 try{var _tx=JSON.parse(localStorage.getItem("apex_text_v1")||"null");
 if(_tx&&typeof _tx==="object"){["ja","en","my"].forEach(function(l){if(_tx[l]&&typeof _tx[l]==="object")textOverrides[l]=_tx[l];});}}catch(e){}
+var pendingLocalTexts=JSON.parse(JSON.stringify(textOverrides));
 
 </script>
 
@@ -1222,15 +1297,6 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 /* only the intended gold span may survive in rich text (heroTitle); everything else is escaped,
    so imported text JSON / stored overrides can never inject markup or script */
-/* CV attachments may only be base64 data URLs of document/image types produced by the
-   file reader - never javascript:/external URLs or attribute breakouts from imported JSON */
-function validCvData(v){
-return typeof v==="string"&&/^data:(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|image\/(png|jpe?g|gif|webp));base64,[A-Za-z0-9+/=\s]+$/.test(v);
-}
-function sanitizeCandidates(list){
-if(Array.isArray(list))list.forEach(function(c){if(c&&c.cvData&&!validCvData(c.cvData))c.cvData="";});
-return list;
-}
 function safeHtml(v){
 return esc(v)
 .replace(/&lt;span class=&quot;gold&quot;&gt;/g,'<span class="gold">')
@@ -1249,7 +1315,226 @@ function fieldLabel(v){for(var i=0;i<FIELDS.length;i++)if(FIELDS[i][0]===v)retur
 var toastTimer=null;
 function toast(msg){var el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show");},3200);}
 
-/* ================= seed jobs (samples, editable in admin) ================= */
+/* ================= Supabase backend =================
+   Publishable key is safe in the browser; Row Level Security protects the data.
+   Admins log in with Supabase Auth (email + password). No secret key here. */
+var SB_URL="https://hvnvoeixueslqdxunkyr.supabase.co";
+var SB_KEY="sb_publishable_htLD7EwX1hB_4p_DC-YTaw_D8Z3O1p7";
+var sbSession=lsGet("apex_sb_session_v1",null);
+var unlocked=false;
+var messages=[];
+var serverTextKeys=null;
+function sbSaveSession(sess){
+sbSession=sess;
+if(sess)lsSet("apex_sb_session_v1",sess);
+else try{localStorage.removeItem("apex_sb_session_v1");}catch(e){}
+}
+function sbToken(){return sbSession&&sbSession.access_token?sbSession.access_token:SB_KEY;}
+function sbError(status,data){
+var msg=(data&&(data.message||data.error_description||data.error||data.msg))||("HTTP "+status);
+var e=new Error(msg);e.status=status;e.data=data;return e;
+}
+async function sbRaw(path,opts){
+opts=opts||{};
+var headers={"apikey":SB_KEY,"Authorization":"Bearer "+(opts.auth?sbToken():SB_KEY)};
+if(opts.body!==undefined&&!opts.rawBody)headers["Content-Type"]="application/json";
+if(opts.prefer)headers["Prefer"]=opts.prefer;
+if(opts.headers)for(var k in opts.headers)headers[k]=opts.headers[k];
+var res=await fetch(SB_URL+path,{method:opts.method||"GET",headers:headers,
+body:opts.body===undefined?undefined:(opts.rawBody?opts.body:JSON.stringify(opts.body))});
+var text=await res.text();var data=null;
+if(text){try{data=JSON.parse(text);}catch(e){data=text;}}
+if(!res.ok)throw sbError(res.status,data);
+return data;
+}
+async function sbRefresh(){
+if(!sbSession||!sbSession.refresh_token)return false;
+try{
+var d=await sbRaw("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:sbSession.refresh_token}});
+if(d&&d.access_token){sbSaveSession({access_token:d.access_token,refresh_token:d.refresh_token,
+expires_at:d.expires_at,user:d.user||sbSession.user});return true;}
+}catch(e){}
+return false;
+}
+async function sbApi(path,opts){
+opts=opts||{};
+if(opts.auth&&sbSession&&sbSession.expires_at&&sbSession.expires_at*1000<Date.now()+60000){
+if(!await sbRefresh()){sbSaveSession(null);unlocked=false;}
+}
+try{return await sbRaw(path,opts);}
+catch(e){
+if(opts.auth&&e.status===401&&await sbRefresh())return sbRaw(path,opts);
+throw e;
+}
+}
+async function sbLogin(email,password){
+var d=await sbRaw("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}});
+sbSaveSession({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at,user:d.user});
+unlocked=true;return d.user;
+}
+async function sbLogout(){
+try{await sbApi("/auth/v1/logout",{method:"POST",auth:true});}catch(e){}
+sbSaveSession(null);unlocked=false;
+}
+async function restoreSession(){
+if(!sbSession||!sbSession.access_token)return;
+if(sbSession.expires_at&&sbSession.expires_at*1000<Date.now()+60000){
+if(!await sbRefresh()){sbSaveSession(null);return;}
+}
+unlocked=true;
+}
+function sbUserEmail(){return sbSession&&sbSession.user?sbSession.user.email||"":"";}
+
+/* ---- row <-> UI mapping ---- */
+function metaSuffix(obj){
+var has=false;for(var k in obj)if(obj[k])has=true;
+return has?"\n[[apex-meta]]"+JSON.stringify(obj):"";
+}
+function splitMeta(text){
+var out={text:text||"",meta:{}};
+var i=(text||"").indexOf("\n[[apex-meta]]");
+if(i>=0){out.text=text.slice(0,i);try{out.meta=JSON.parse(text.slice(i+14));}catch(e){}}
+return out;
+}
+function candFromRow(r){
+var n=splitMeta(r.notes||"");
+return {uid:r.id,id:r.candidate_code,name:r.full_name||"",katakana:r.katakana||"",
+dob:r.date_of_birth||"",nationality:r.nationality||"",jlpt:r.jlpt||"-",field:r.field||"other",
+expYears:r.experience_years==null?"":String(r.experience_years),status:r.status||"new",
+visa:r.visa_type||"",visaExpiry:r.visa_expiry||"",location:r.current_location||"",
+phone:r.phone||"",email:r.email||"",currentJob:r.current_job||"",
+start:r.earliest_start||"",salary:r.desired_salary||"",
+introduced:n.meta.introduced||"",cvNotes:n.meta.cvNotes||"",notes:n.text,
+cvPath:r.cv_path||"",cvName:r.cv_file_name||"",createdAt:r.created_at||""};
+}
+function candToRow(c){
+var exp=parseFloat(c.expYears);
+return {candidate_code:c.id,full_name:c.name,katakana:c.katakana||null,
+date_of_birth:c.dob||null,nationality:c.nationality||null,jlpt:c.jlpt||null,
+visa_type:c.visa||null,visa_expiry:c.visaExpiry||null,current_location:c.location||null,
+phone:c.phone||null,email:c.email||null,field:c.field||null,
+experience_years:isNaN(exp)?null:exp,current_job:c.currentJob||null,
+earliest_start:/^\d{4}-\d{2}-\d{2}$/.test(c.start||"")?c.start:null,
+desired_salary:c.salary||null,status:c.status||"new",
+cv_path:c.cvPath||null,cv_file_name:c.cvName||null,
+notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",cvNotes:c.cvNotes||""}))||null,
+updated_at:new Date().toISOString()};
+}
+function jobFromRow(r){
+var meta={};var reqJa=r.requirements_ja||"";
+try{var parsed=JSON.parse(reqJa);if(parsed&&parsed.v===1){meta=parsed;reqJa=parsed.req||"";}}catch(e){}
+return {id:r.id,titleJa:r.title_ja||"",titleEn:r.title_en||"",titleMy:r.title_my||"",
+field:r.field||"other",loc:r.location||"",salary:r.salary||"",
+type:meta.type||"",jlpt:meta.jlpt||"",exp:meta.exp||"",
+desc:r.description_ja||"",descEn:r.description_en||"",descMy:r.description_my||"",
+reqJa:reqJa,reqEn:r.requirements_en||"",reqMy:r.requirements_my||"",
+published:!!r.is_published,sample:!!r.is_sample,createdAt:r.created_at||""};
+}
+function jobToRow(j){
+return {title_ja:j.titleJa||null,title_en:j.titleEn||null,title_my:j.titleMy||null,
+field:j.field||null,location:j.loc||null,salary:j.salary||null,
+description_ja:j.desc||null,description_en:j.descEn||null,description_my:j.descMy||null,
+requirements_ja:JSON.stringify({v:1,type:j.type||"",jlpt:j.jlpt||"",exp:j.exp||"",req:j.reqJa||""}),
+requirements_en:j.reqEn||null,requirements_my:j.reqMy||null,
+is_sample:!!j.sample,is_published:!!j.published,updated_at:new Date().toISOString()};
+}
+function encodePath(path){return path.split("/").map(encodeURIComponent).join("/");}
+
+/* ---- site texts from backend ---- */
+function applyServerTexts(rows){
+serverTextKeys={};
+var next={ja:{},en:{},my:{}};
+(rows||[]).forEach(function(r){
+serverTextKeys[r.key]=1;
+["ja","en","my"].forEach(function(l){
+var v=r[l];
+if(v!=null&&v!==((DEFAULT_I18N[l]||{})[r.key]||""))next[l][r.key]=v;
+});});
+/* keep this device's pre-backend edits for keys the server does not have yet;
+   they are pushed up on the next admin login */
+["ja","en","my"].forEach(function(l){
+Object.keys(pendingLocalTexts[l]||{}).forEach(function(k){
+if(!serverTextKeys[k])next[l][k]=pendingLocalTexts[l][k];
+});});
+textOverrides=next;saveTextOverrides();
+}
+async function pushTextKeys(keys){
+keys=(keys||[]).filter(function(k,i){return keys.indexOf(k)===i;});
+if(!keys.length)return;
+var up=[],del=[];
+keys.forEach(function(k){
+if(txIsModified(k))up.push({key:k,ja:txValue(k,"ja"),en:txValue(k,"en"),my:txValue(k,"my"),updated_at:new Date().toISOString()});
+else del.push(k);
+});
+if(up.length)await sbApi("/rest/v1/site_texts?on_conflict=key",{method:"POST",auth:true,
+prefer:"resolution=merge-duplicates,return=minimal",body:up});
+for(var i=0;i<del.length;i++){
+await sbApi("/rest/v1/site_texts?key=eq."+encodeURIComponent(del[i]),{method:"DELETE",auth:true,prefer:"return=minimal"});
+}
+keys.forEach(function(k){if(serverTextKeys)serverTextKeys[k]=1;});
+}
+async function syncPendingLocalTexts(){
+if(!serverTextKeys)return;
+var keys={};
+["ja","en","my"].forEach(function(l){
+Object.keys(pendingLocalTexts[l]||{}).forEach(function(k){if(!serverTextKeys[k])keys[k]=1;});
+});
+var list=Object.keys(keys).filter(txIsModified);
+if(list.length)await pushTextKeys(list);
+pendingLocalTexts={ja:{},en:{},my:{}};
+}
+
+/* ---- data loading ---- */
+async function loadPublicData(){
+var textsP=sbApi("/rest/v1/site_texts?select=key,ja,en,my").catch(function(){return null;});
+var jobsP=sbApi("/rest/v1/jobs?select=*&is_published=eq.true&order=created_at.desc").catch(function(){return null;});
+var rows=await textsP;
+if(rows&&!unlocked){applyServerTexts(rows);applyLang();}
+var jobRows=await jobsP;
+if(jobRows&&jobRows.length&&!unlocked){jobs=jobRows.map(jobFromRow);renderJobs();}
+}
+function setBackendNote(state,extra){
+var el=$("#backendNote");if(!el)return;
+if(state==="loading"){el.innerHTML='<span class="backend-ok">⏳ '+esc(t("adLoading"))+'</span>';}
+else if(state==="error"){el.innerHTML='<span class="backend-err">⚠ '+esc(t("adBackendError"))+(extra?" ("+esc(extra)+")":"")+'</span>';}
+else{el.innerHTML='<span class="backend-ok">✓ '+esc(t("adDeviceNote"))+'</span>'
++(sbUserEmail()?' <b>'+esc(sbUserEmail())+'</b>':'');}
+var ae=$("#accountEmail");if(ae)ae.textContent=sbUserEmail();
+updateMigrateInfo();
+}
+function localOldData(){
+var c=lsGet(LS.cand,[]),j=lsGet(LS.jobs,[]);
+return {candidates:Array.isArray(c)?c:[],jobs:Array.isArray(j)?j:[]};
+}
+function updateMigrateInfo(){
+var el=$("#migrateInfo");if(!el)return;
+var old=localOldData();
+el.textContent=(old.candidates.length||old.jobs.length)
+?t("adLocalData").replace("{c}",old.candidates.length).replace("{j}",old.jobs.length):"";
+}
+async function loadAdminData(){
+setBackendNote("loading");
+try{
+var res=await Promise.all([
+sbApi("/rest/v1/candidates?select=*&order=created_at.desc",{auth:true}),
+sbApi("/rest/v1/jobs?select=*&order=created_at.desc",{auth:true}),
+sbApi("/rest/v1/contact_messages?select=*&order=created_at.desc",{auth:true}),
+sbApi("/rest/v1/site_texts?select=key,ja,en,my",{auth:true})
+]);
+candidates=res[0].map(candFromRow);
+jobs=res[1].map(jobFromRow);
+messages=res[2]||[];
+applyServerTexts(res[3]);
+try{await syncPendingLocalTexts();}catch(e){}
+applyLang();
+setBackendNote("ok");
+}catch(e){
+setBackendNote("error",e.message);
+toast(t("adLoadFail")+" "+e.message);
+}
+}
+
+/* ================= seed jobs (samples shown while no published jobs) ================= */
 function seedJobs(){return [
 {id:uid(),titleJa:"施工管理（建築）",titleEn:"Construction Manager (Building)",titleMy:"ဆောက်လုပ်ရေးစီမံခန့်ခွဲမှု (အဆောက်အအုံ)",
 field:"sekou",loc:"関東エリア",salary:"経験・能力により相談",type:"正社員",jlpt:"N2",exp:"施工管理経験2年以上",
@@ -1270,11 +1555,13 @@ descEn:"Plant piping design, E&I design, or construction management. Overseas pr
 descMy:"Plant ပိုက်လိုင်းဒီဇိုင်း၊ လျှပ်စစ်ဒီဇိုင်း သို့မဟုတ် ဆောက်လုပ်ရေးစီမံခန့်ခွဲမှု။ နိုင်ငံခြားပရောဂျက်အတွေ့အကြုံရှိသူများကိုလည်း ကြိုဆိုပါသည်။",
 published:true,sample:true}
 ];}
-var candidates=sanitizeCandidates(lsGet(LS.cand,[]));
-var jobs=lsGet(LS.jobs,null);
-if(!jobs){jobs=seedJobs();lsSet(LS.jobs,jobs);}
-function saveCandidates(){if(!lsSet(LS.cand,candidates))toast(t("adCvTooBig"));}
-function saveJobs(){lsSet(LS.jobs,jobs);}
+var candidates=[];
+var jobs=[];
+var fallbackJobs=seedJobs();
+/* data lives in the shared backend now; local storage keeps only the
+   language choice, site-text cache, auth session and any pre-backend data */
+function saveCandidates(){}
+function saveJobs(){}
 
 /* ================= language ================= */
 function applyLang(){
@@ -1286,6 +1573,7 @@ $$("[data-i18n-ph]").forEach(function(el){el.placeholder=t(el.getAttribute("data
 $$(".langsw button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===lang);});
 var mb=$("#menuBtn");if(mb)mb.setAttribute("aria-label",t("menuLabel"));
 renderJobs();buildFilters();renderStats();renderCandidates();renderAdminJobs();
+if(typeof renderMessages==="function")renderMessages();
 if(typeof refreshTextEditorLabels==="function")refreshTextEditorLabels();
 lsSet(LS.lang,lang);
 }
@@ -1294,9 +1582,11 @@ $$(".langsw button").forEach(function(b){b.addEventListener("click",function(){l
 /* ================= public jobs ================= */
 function jobTitle(j){return (lang==="en"&&j.titleEn)||(lang==="my"&&j.titleMy)||j.titleJa||j.titleEn||j.titleMy||"";}
 function jobDesc(j){return (lang==="en"&&j.descEn)||(lang==="my"&&j.descMy)||j.desc||"";}
+function jobReq(j){return (lang==="en"&&j.reqEn)||(lang==="my"&&j.reqMy)||j.reqJa||"";}
 function renderJobs(){
 var grid=$("#jobGrid");if(!grid)return;
 var pub=jobs.filter(function(j){return j.published;});
+if(!pub.length)pub=fallbackJobs;
 $("#jobEmpty").classList.toggle("hidden",pub.length>0);
 grid.innerHTML=pub.map(function(j){
 return '<article class="job reveal'+(jobsSeen?' in':'')+'"><div class="jtop"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
@@ -1309,63 +1599,154 @@ return '<article class="job reveal'+(jobsSeen?' in':'')+'"><div class="jtop"><sp
 +(j.jlpt?'<span>🗣 '+esc(t("jobJlpt"))+': JLPT '+esc(j.jlpt)+'</span>':'')
 +(j.exp?'<span>🛠 '+esc(t("jobExp"))+': '+esc(j.exp)+'</span>':'')
 +'</div><p class="desc">'+esc(jobDesc(j))+'</p>'
++(jobReq(j)?'<p class="desc"><b>'+esc(t("jobReq"))+':</b> '+esc(jobReq(j))+'</p>':'')
 +'<button type="button" class="btn btn-navy btn-sm apply-btn" data-title="'+esc(jobTitle(j))+'">'+esc(t("jobApply"))+'</button></article>';
 }).join("");
 if(typeof observeReveals==="function")observeReveals();
 $$(".apply-btn").forEach(function(b){b.addEventListener("click",function(){
 $("#ctType").value="candidate";
-$("#ctMsg").value="\n";
+var title=b.getAttribute("data-title");
+if(!$("#ctMsg").value.trim())$("#ctMsg").value=title+"\n";
 document.getElementById("contact").scrollIntoView({behavior:"smooth"});
 setTimeout(function(){$("#ctName").focus();},600);
 });});
 }
 
-/* contact: copy message */
-$("#contactForm").addEventListener("submit",function(e){
-e.preventDefault();
+/* contact: send to backend (saved in admin Messages) + copy option */
+function buildContactText(){
 var type=$("#ctType").options[$("#ctType").selectedIndex].text;
-var lines=["",t("ctTypeL")+": "+type,
+var lines=["Apex Talent",t("ctTypeL")+": "+type,
 t("ctNameL")+": "+$("#ctName").value.trim()];
 if($("#ctCompany").value.trim())lines.push(t("ctCompanyL")+": "+$("#ctCompany").value.trim());
+if($("#ctEmail").value.trim())lines.push(t("ctEmailL")+": "+$("#ctEmail").value.trim());
+if($("#ctPhone").value.trim())lines.push(t("ctPhoneL")+": "+$("#ctPhone").value.trim());
 lines.push("",$("#ctMsg").value.trim());
-var text=lines.join("\n");
+return lines.join("\n");
+}
+$("#ctCopyBtn").addEventListener("click",function(){
+var text=buildContactText();
 function done(){toast(t("ctCopied"));}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}
 else{fallbackCopy(text);done();}
 });
+$("#contactForm").addEventListener("submit",async function(e){
+e.preventDefault();
+var name=$("#ctName").value.trim(),msg=$("#ctMsg").value.trim();
+if(!name||!msg){toast(t("ctRequired"));(!name?$("#ctName"):$("#ctMsg")).focus();return;}
+var btn=$("#ctSendBtn");btn.disabled=true;
+var typeLabel=$("#ctType").options[$("#ctType").selectedIndex].text;
+try{
+await sbApi("/rest/v1/contact_messages",{method:"POST",prefer:"return=minimal",body:{
+name:name,email:$("#ctEmail").value.trim()||null,phone:$("#ctPhone").value.trim()||null,
+company:$("#ctCompany").value.trim()||null,
+message:"["+typeLabel+"]\n"+msg,language:lang,is_read:false}});
+$("#ctMsg").value="";
+toast(t("ctSent"));
+}catch(err){
+/* keep everything typed; the copy button still works */
+toast(t("ctSendFail"));
+}finally{btn.disabled=false;}
+});
 function fallbackCopy(text){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);}
 
-/* ================= admin gate ================= */
-var unlocked=false;
-function getPin(){return lsGet(LS.pin,"2580");}
-$("#adminLink").addEventListener("click",function(e){
+/* ================= admin gate (Supabase Auth) ================= */
+function showDashboard(){
+$("#pinGate").classList.add("hidden");$("#dashboard").classList.remove("hidden");
+renderStats();renderCandidates();renderAdminJobs();renderMessages();
+loadAdminData();
+}
+function showLogin(){
+$("#dashboard").classList.add("hidden");$("#pinGate").classList.remove("hidden");
+$("#candFormWrap").innerHTML="";$("#jobFormWrap").innerHTML="";
+}
+$("#adminLink").addEventListener("click",async function(e){
 e.preventDefault();document.body.classList.add("admin-on");window.scrollTo(0,0);
-if(!unlocked)setTimeout(function(){$("#pinInput").focus();},80);
+await restoreSession();
+if(unlocked)showDashboard();
+else{showLogin();setTimeout(function(){$("#loginEmail").focus();},80);}
 });
 $("#exitAdminBtn").addEventListener("click",function(){document.body.classList.remove("admin-on");window.scrollTo(0,0);});
-$("#pinForm").addEventListener("submit",function(e){
+$("#pinForm").addEventListener("submit",async function(e){
 e.preventDefault();
-if($("#pinInput").value===String(getPin())){
-unlocked=true;$("#pinInput").value="";
-$("#pinGate").classList.add("hidden");$("#dashboard").classList.remove("hidden");
-renderStats();renderCandidates();renderAdminJobs();
-}else{toast(t("adPinWrong"));$("#pinInput").select();}
+var email=$("#loginEmail").value.trim(),password=$("#loginPassword").value;
+var btn=$("#loginBtn"),err=$("#loginError");
+err.textContent="";btn.disabled=true;
+try{
+await sbLogin(email,password);
+$("#loginPassword").value="";
+showDashboard();
+}catch(ex){
+err.textContent=t("adPinWrong");
+$("#loginPassword").select();
+}finally{btn.disabled=false;}
 });
-$("#lockBtn").addEventListener("click",function(){
-unlocked=false;$("#dashboard").classList.add("hidden");$("#pinGate").classList.remove("hidden");
-$("#candFormWrap").innerHTML="";$("#jobFormWrap").innerHTML="";
+$("#lockBtn").addEventListener("click",async function(){
+await sbLogout();
+candidates=[];jobs=[];messages=[];
+renderStats();renderCandidates();renderAdminJobs();renderMessages();renderJobs();
+showLogin();
 });
 $$(".atabs button[data-tab]").forEach(function(b){b.addEventListener("click",function(){
 $$(".atabs button[data-tab]").forEach(function(x){x.classList.toggle("on",x===b);});
 var name=b.getAttribute("data-tab");
-["candidates","jobs","text","settings"].forEach(function(n){
+["candidates","jobs","messages","text","settings"].forEach(function(n){
 var el=$("#tab-"+n);var show=n===name;el.classList.toggle("hidden",!show);
 if(show){el.classList.remove("tab-anim");void el.offsetWidth;el.classList.add("tab-anim");}
 });
 if(name==="text")renderTextEditor();
+if(name==="messages")renderMessages();
 if(name==="candidates"){renderStats();renderCandidates();}
 if(name==="jobs")renderAdminJobs();
 });});
+
+/* ================= contact messages ================= */
+function renderMessages(){
+var btn=$("#messagesTabBtn");
+var unread=messages.filter(function(m){return !m.is_read;}).length;
+if(btn)btn.textContent=t("adTabMessages")+(unread?" ("+unread+")":"");
+var list=$("#msgList");if(!list)return;
+$("#msgEmpty").classList.toggle("hidden",messages.length>0);
+list.innerHTML=messages.map(function(m){
+var when=m.created_at?new Date(m.created_at).toLocaleString():"";
+var meta=[];
+if(m.company)meta.push("🏢 "+m.company);
+if(m.email)meta.push("✉ "+m.email);
+if(m.phone)meta.push("📞 "+m.phone);
+if(m.language)meta.push("🌐 "+m.language);
+if(when)meta.push("🕐 "+when);
+return '<div class="cand'+(m.is_read?"":" msg-unread")+'"><div style="flex:1;min-width:0">'
++'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>'+esc(m.name||"-")+'</h3>'
++'<span class="pill '+(m.is_read?"st-hold":"st-offer")+'">'+esc(m.is_read?t("adRead"):t("adUnread"))+'</span></div>'
++'<div class="meta">'+meta.map(function(x){return "<span>"+esc(x)+"</span>";}).join("")+'</div>'
++'<p class="msg-body">'+esc(m.message||"")+'</p></div>'
++'<div class="acts">'
++(m.email?'<a class="btn btn-line btn-sm" href="mailto:'+esc(m.email)+'">'+esc(t("adReply"))+'</a>':'')
++'<button type="button" class="btn btn-line btn-sm" data-msgread="'+esc(m.id)+'">'+esc(m.is_read?t("adMarkUnread"):t("adMarkRead"))+'</button>'
++'<button type="button" class="btn danger btn-sm" data-msgdel="'+esc(m.id)+'">'+esc(t("adDelete"))+'</button>'
++'</div></div>';
+}).join("");
+$$("#msgList [data-msgread]").forEach(function(b){b.addEventListener("click",async function(){
+var m=messages.filter(function(x){return x.id===b.getAttribute("data-msgread");})[0];if(!m)return;
+b.disabled=true;
+try{
+await sbApi("/rest/v1/contact_messages?id=eq."+encodeURIComponent(m.id),
+{method:"PATCH",auth:true,prefer:"return=minimal",body:{is_read:!m.is_read}});
+m.is_read=!m.is_read;renderMessages();
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+$$("#msgList [data-msgdel]").forEach(function(b){b.addEventListener("click",async function(){
+if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("adDelConfirm");
+setTimeout(function(){delete b.dataset.armed;b.textContent=t("adDelete");},3500);return;}
+b.disabled=true;
+try{
+await sbApi("/rest/v1/contact_messages?id=eq."+encodeURIComponent(b.getAttribute("data-msgdel")),
+{method:"DELETE",auth:true,prefer:"return=minimal"});
+messages=messages.filter(function(x){return x.id!==b.getAttribute("data-msgdel");});
+renderMessages();toast(t("adDeleted"));
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+}
+$("#refreshMsgBtn").addEventListener("click",function(){loadAdminData();});
 
 /* ================= candidates ================= */
 function ageOf(dob){if(!dob)return null;var d=new Date(dob+"T00:00:00");if(isNaN(d))return null;var n=new Date();var a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a;}
@@ -1424,7 +1805,7 @@ return '<div class="cand"><div style="min-width:0;flex:1">'
 +(c.currentJob?'<div class="sub" style="margin-top:4px">'+esc(t("fCurrentJob"))+': '+esc(c.currentJob)+'</div>':'')
 +(c.notes?'<div class="sub" style="margin-top:4px;white-space:pre-wrap">'+esc(c.notes)+'</div>':'')
 +'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
-+(validCvData(c.cvData)?'<span class="cv-chip">📄 <a href="'+esc(c.cvData)+'" download="'+esc(c.cvName||"CV")+'" target="_blank" rel="noopener">'+esc(c.cvName||"CV")+'</a></span>'
++(c.cvPath?'<span class="cv-chip">📄 '+esc(c.cvName||"CV")+' <button type="button" class="btn btn-line btn-sm" data-cvview="'+esc(c.uid)+'">'+esc(t("adCvView"))+'</button></span>'
 :'<span class="sub">'+esc(t("adNoCv"))+(c.cvName?": "+esc(c.cvName):"")+'</span>')
 +(c.cvNotes?'<span class="sub">'+esc(c.cvNotes)+'</span>':'')
 +'</div></div>'
@@ -1434,10 +1815,32 @@ return '<div class="cand"><div style="min-width:0;flex:1">'
 $$("#candList [data-edit]").forEach(function(b){b.addEventListener("click",function(){
 var c=candidates.filter(function(x){return x.uid===b.getAttribute("data-edit");})[0];if(c)openCandForm(c);
 });});
-$$("#candList [data-del]").forEach(function(b){b.addEventListener("click",function(){
-if(b.dataset.armed){candidates=candidates.filter(function(x){return x.uid!==b.getAttribute("data-del");});
-saveCandidates();renderStats();renderCandidates();toast(t("adDeleted"));}
-else{b.dataset.armed="1";b.textContent=t("adDelConfirm");setTimeout(function(){delete b.dataset.armed;b.textContent=t("adDelete");},3500);}
+$$("#candList [data-cvview]").forEach(function(b){b.addEventListener("click",async function(){
+var c=candidates.filter(function(x){return x.uid===b.getAttribute("data-cvview");})[0];
+if(!c||!c.cvPath)return;
+var win=window.open("","_blank");
+b.disabled=true;
+try{
+var d=await sbApi("/storage/v1/object/sign/candidate-cvs/"+encodePath(c.cvPath),
+{method:"POST",auth:true,body:{expiresIn:3600}});
+var url=SB_URL+"/storage/v1"+d.signedURL;
+if(win)win.location=url;else window.location=url;
+}catch(e){if(win)win.close();toast(t("adLoadFail")+" "+e.message);}
+finally{b.disabled=false;}
+});});
+$$("#candList [data-del]").forEach(function(b){b.addEventListener("click",async function(){
+if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("adDelConfirm");
+setTimeout(function(){delete b.dataset.armed;b.textContent=t("adDelete");},3500);return;}
+var c=candidates.filter(function(x){return x.uid===b.getAttribute("data-del");})[0];
+b.disabled=true;
+try{
+await sbApi("/rest/v1/candidates?id=eq."+encodeURIComponent(b.getAttribute("data-del")),
+{method:"DELETE",auth:true,prefer:"return=minimal"});
+if(c&&c.cvPath){try{await sbApi("/storage/v1/object/candidate-cvs",
+{method:"DELETE",auth:true,body:{prefixes:[c.cvPath]}});}catch(e){}}
+candidates=candidates.filter(function(x){return x.uid!==b.getAttribute("data-del");});
+renderStats();renderCandidates();toast(t("adDeleted"));
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
 });});
 }
 ["candSearch","filterStatus","filterField","filterJlpt"].forEach(function(id){
@@ -1445,13 +1848,17 @@ document.getElementById(id).addEventListener("input",renderCandidates);
 document.getElementById(id).addEventListener("change",renderCandidates);
 });
 
-function nextCandId(){
-var year=new Date().getFullYear();
-var counter=lsGet(LS.counter,{year:year,n:0});
-if(counter.year!==year)counter={year:year,n:0};
-counter.n+=1;lsSet(LS.counter,counter);
-var num=String(counter.n);while(num.length<4)num="0"+num;
-return "AT-"+year+"-"+num;
+function nextCandNumber(){
+var year=new Date().getFullYear();var max=0;
+candidates.forEach(function(c){
+var m=/^AT-(\d{4})-(\d+)$/.exec(c.id||"");
+if(m&&parseInt(m[1],10)===year)max=Math.max(max,parseInt(m[2],10));
+});
+return max+1;
+}
+function candCode(n){
+var num=String(n);while(num.length<4)num="0"+num;
+return "AT-"+new Date().getFullYear()+"-"+num;
 }
 function fld(label,inner,cls){return '<div class="'+(cls||"")+'"><label class="fl">'+esc(label)+'</label>'+inner+'</div>';}
 function inp(id,val,type,ph){return '<input type="'+(type||"text")+'" id="'+id+'" value="'+esc(val||"")+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>';}
@@ -1482,7 +1889,7 @@ var html='<form class="panel" id="candForm" style="margin-bottom:18px">'
 +fld(t("fPhone"),inp("cf_phone",v.phone,"tel"))
 +fld(t("fEmail"),inp("cf_email",v.email,"email"))
 +fld(t("fCurrentJob"),inp("cf_currentJob",v.currentJob),"span2")
-+fld(t("fStart"),inp("cf_start",v.start))
++fld(t("fStart"),inp("cf_start",/^\d{4}-\d{2}-\d{2}$/.test(v.start||"")?v.start:"","date"))
 +fld(t("fSalary"),inp("cf_salary",v.salary))
 +fld(t("fIntroduced"),inp("cf_introduced",v.introduced))
 +fld(t("fCv"),'<input type="file" id="cf_cvFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">'
@@ -1495,8 +1902,8 @@ var html='<form class="panel" id="candForm" style="margin-bottom:18px">'
 $("#candFormWrap").innerHTML=html;labelize("#candForm");
 function showCv(){
 var box=$("#cf_cvCurrent");
-var name=pendingCv?pendingCv.name:(editingCand&&editingCand.cvName);
-var has=pendingCv||(editingCand&&validCvData(editingCand.cvData));
+var name=pendingCv&&pendingCv.name?pendingCv.name:(pendingCv&&pendingCv.removed?"":(editingCand&&editingCand.cvName));
+var has=(pendingCv&&pendingCv.file)||(!pendingCv&&editingCand&&editingCand.cvPath);
 box.innerHTML=name?'<span class="cv-chip">📄 '+esc(name)+'</span> '+(has?'<button type="button" class="btn danger btn-sm" id="cf_cvRemove">'+esc(t("adCvRemove"))+'</button>':''):'';
 var rm=$("#cf_cvRemove");
 if(rm)rm.addEventListener("click",function(){pendingCv={removed:true};showCv();});
@@ -1504,16 +1911,15 @@ if(rm)rm.addEventListener("click",function(){pendingCv={removed:true};showCv();}
 showCv();
 $("#cf_cvFile").addEventListener("change",function(e){
 var file=e.target.files[0];if(!file)return;
-if(file.size>2*1024*1024){toast(t("adCvTooBig"));pendingCv={nameOnly:file.name};showCv();return;}
-var reader=new FileReader();
-reader.onload=function(){pendingCv={name:file.name,data:reader.result};showCv();};
-reader.readAsDataURL(file);
+if(file.size>10*1024*1024){toast(t("adCvTooBig"));e.target.value="";return;}
+pendingCv={name:file.name,file:file};showCv();
 });
 $("#cf_cancel").addEventListener("click",function(){$("#candFormWrap").innerHTML="";editingCand=null;});
-$("#candForm").addEventListener("submit",function(e){
+$("#candForm").addEventListener("submit",async function(e){
 e.preventDefault();
 var name=$("#cf_name").value.trim();if(!name){$("#cf_name").focus();return;}
-var rec=editingCand||{uid:uid(),id:nextCandId(),createdAt:new Date().toISOString()};
+var saveBtn=e.target.querySelector('button[type="submit"]');saveBtn.disabled=true;
+var rec=editingCand?Object.assign({},editingCand):{uid:null,id:null,cvPath:"",cvName:""};
 rec.name=name;rec.katakana=$("#cf_katakana").value.trim();rec.dob=$("#cf_dob").value;
 rec.nationality=$("#cf_nationality").value.trim();rec.jlpt=$("#cf_jlpt").value;
 rec.field=$("#cf_field").value;rec.expYears=$("#cf_exp").value;rec.status=$("#cf_status").value;
@@ -1522,15 +1928,67 @@ rec.location=$("#cf_location").value.trim();rec.phone=$("#cf_phone").value.trim(
 rec.email=$("#cf_email").value.trim();rec.currentJob=$("#cf_currentJob").value.trim();
 rec.start=$("#cf_start").value.trim();rec.salary=$("#cf_salary").value.trim();
 rec.introduced=$("#cf_introduced").value.trim();rec.cvNotes=$("#cf_cvNotes").value.trim();
-rec.notes=$("#cf_notes").value.trim();rec.updatedAt=new Date().toISOString();
-if(pendingCv){
-if(pendingCv.removed){rec.cvName="";rec.cvData="";}
-else if(pendingCv.nameOnly){rec.cvName=pendingCv.nameOnly;}
-else{rec.cvName=pendingCv.name;rec.cvData=pendingCv.data;}
+rec.notes=$("#cf_notes").value.trim();
+var wasNew=!editingCand;
+try{
+if(editingCand){
+var updated=await sbApi("/rest/v1/candidates?id=eq."+encodeURIComponent(rec.uid),
+{method:"PATCH",auth:true,prefer:"return=representation",body:candToRow(rec)});
+rec=candFromRow(updated[0]);
+}else{
+var base=nextCandNumber(),inserted=null,lastErr=null;
+for(var attempt=0;attempt<5&&!inserted;attempt++){
+rec.id=candCode(base+attempt);
+try{
+var rows=await sbApi("/rest/v1/candidates",
+{method:"POST",auth:true,prefer:"return=representation",body:candToRow(rec)});
+inserted=rows[0];
+}catch(ex){
+lastErr=ex;
+if(!(ex.status===409||/duplicate|unique/i.test(ex.message)))throw ex;
 }
-if(!editingCand)candidates.unshift(rec);
-saveCandidates();$("#candFormWrap").innerHTML="";editingCand=null;
+}
+if(!inserted)throw lastErr||new Error("insert failed");
+rec=candFromRow(inserted);
+}
+/* reflect the saved record immediately, even if the CV step below fails */
+var idx=-1;
+candidates.forEach(function(c,i){if(c.uid===rec.uid)idx=i;});
+if(idx>=0)candidates[idx]=rec;else candidates.unshift(rec);
+editingCand=rec;
+if(pendingCv&&pendingCv.file){
+var safeName=pendingCv.name.replace(/[^A-Za-z0-9._-]+/g,"_");
+var path="candidates/"+rec.id+"/"+Date.now()+"-"+safeName;
+await sbApi("/storage/v1/object/candidate-cvs/"+encodePath(path),
+{method:"POST",auth:true,rawBody:true,body:pendingCv.file,
+headers:{"Content-Type":pendingCv.file.type||"application/octet-stream","x-upsert":"true"}});
+var oldPath=rec.cvPath;
+var patched=await sbApi("/rest/v1/candidates?id=eq."+encodeURIComponent(rec.uid),
+{method:"PATCH",auth:true,prefer:"return=representation",
+body:{cv_path:path,cv_file_name:pendingCv.name,updated_at:new Date().toISOString()}});
+rec=candFromRow(patched[0]);editingCand=rec;
+candidates.forEach(function(c,i){if(c.uid===rec.uid)candidates[i]=rec;});
+if(oldPath&&oldPath!==path){try{await sbApi("/storage/v1/object/candidate-cvs",
+{method:"DELETE",auth:true,body:{prefixes:[oldPath]}});}catch(ex2){}}
+}else if(pendingCv&&pendingCv.removed&&rec.cvPath){
+var rmPath=rec.cvPath;
+var cleared=await sbApi("/rest/v1/candidates?id=eq."+encodeURIComponent(rec.uid),
+{method:"PATCH",auth:true,prefer:"return=representation",
+body:{cv_path:null,cv_file_name:null,updated_at:new Date().toISOString()}});
+rec=candFromRow(cleared[0]);editingCand=rec;
+candidates.forEach(function(c,i){if(c.uid===rec.uid)candidates[i]=rec;});
+try{await sbApi("/storage/v1/object/candidate-cvs",
+{method:"DELETE",auth:true,body:{prefixes:[rmPath]}});}catch(ex3){}
+}
+pendingCv=null;
+$("#candFormWrap").innerHTML="";editingCand=null;
 renderStats();renderCandidates();toast(t("adSaved")+" · "+rec.id);
+}catch(err){
+/* form stays open with everything typed; if the record was created,
+   pressing Save again updates it instead of duplicating */
+renderStats();renderCandidates();
+toast(t("adSaveFail")+" "+err.message);
+}finally{saveBtn.disabled=false;}
 });
 $("#candFormWrap").scrollIntoView({behavior:"smooth",block:"start"});
 setTimeout(function(){$("#cf_name").focus();},350);
@@ -1553,6 +2011,7 @@ download("apex-candidates.csv","﻿"+lines.join("\r\n"),"text/csv;charset=utf-8"
 /* ================= admin jobs ================= */
 function renderAdminJobs(){
 var list=$("#adminJobList");if(!list)return;
+if(!jobs.length){list.innerHTML='<div class="empty-box">'+esc(t("adJobsEmpty"))+'</div>';return;}
 list.innerHTML=jobs.map(function(j){
 return '<div class="cand"><div style="flex:1;min-width:0">'
 +'<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
@@ -1566,10 +2025,16 @@ return '<div class="cand"><div style="flex:1;min-width:0">'
 $$("#adminJobList [data-jedit]").forEach(function(b){b.addEventListener("click",function(){
 var j=jobs.filter(function(x){return x.id===b.getAttribute("data-jedit");})[0];if(j)openJobForm(j);
 });});
-$$("#adminJobList [data-jdel]").forEach(function(b){b.addEventListener("click",function(){
-if(b.dataset.armed){jobs=jobs.filter(function(x){return x.id!==b.getAttribute("data-jdel");});
-saveJobs();renderAdminJobs();renderJobs();toast(t("adDeleted"));}
-else{b.dataset.armed="1";b.textContent=t("adDelConfirm");setTimeout(function(){delete b.dataset.armed;b.textContent=t("adDelete");},3500);}
+$$("#adminJobList [data-jdel]").forEach(function(b){b.addEventListener("click",async function(){
+if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("adDelConfirm");
+setTimeout(function(){delete b.dataset.armed;b.textContent=t("adDelete");},3500);return;}
+b.disabled=true;
+try{
+await sbApi("/rest/v1/jobs?id=eq."+encodeURIComponent(b.getAttribute("data-jdel")),
+{method:"DELETE",auth:true,prefer:"return=minimal"});
+jobs=jobs.filter(function(x){return x.id!==b.getAttribute("data-jdel");});
+renderAdminJobs();renderJobs();toast(t("adDeleted"));
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
 });});
 }
 var editingJob=null;
@@ -1589,64 +2054,119 @@ $("#jobFormWrap").innerHTML='<form class="panel" id="jobForm" style="margin-bott
 +fld(t("jDesc"),'<textarea id="jf_desc">'+esc(v.desc||"")+'</textarea>',"span3")
 +fld(t("jDescEn"),'<textarea id="jf_descEn">'+esc(v.descEn||"")+'</textarea>',"span3")
 +fld(t("jDescMy"),'<textarea id="jf_descMy">'+esc(v.descMy||"")+'</textarea>',"span3")
++fld(t("jReqJa"),'<textarea id="jf_reqJa">'+esc(v.reqJa||"")+'</textarea>',"span3")
++fld(t("jReqEn"),'<textarea id="jf_reqEn">'+esc(v.reqEn||"")+'</textarea>',"span3")
++fld(t("jReqMy"),'<textarea id="jf_reqMy">'+esc(v.reqMy||"")+'</textarea>',"span3")
 +'<div><label class="fl" style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:10px 0"><input type="checkbox" id="jf_published" '+(v.published?"checked":"")+' style="width:20px;height:20px">'+esc(t("jPublished"))+'</label></div>'
 +'<div><label class="fl" style="display:flex;gap:8px;align-items:center;cursor:pointer;padding:10px 0"><input type="checkbox" id="jf_sample" '+(v.sample?"checked":"")+' style="width:20px;height:20px">'+esc(t("jSample"))+'</label></div>'
 +'</div><div class="form-acts"><button type="submit" class="btn btn-gold btn-sm">'+esc(t("adSave"))+'</button>'
 +'<button type="button" class="btn btn-line btn-sm" id="jf_cancel">'+esc(t("adCancel"))+'</button></div></form>';
 labelize("#jobForm");
 $("#jf_cancel").addEventListener("click",function(){$("#jobFormWrap").innerHTML="";editingJob=null;});
-$("#jobForm").addEventListener("submit",function(e){
+$("#jobForm").addEventListener("submit",async function(e){
 e.preventDefault();
 var title=$("#jf_titleJa").value.trim();if(!title){$("#jf_titleJa").focus();return;}
-var rec=editingJob||{id:uid()};
+var saveBtn=e.target.querySelector('button[type="submit"]');saveBtn.disabled=true;
+var rec=editingJob?Object.assign({},editingJob):{id:null};
 rec.titleJa=title;rec.titleEn=$("#jf_titleEn").value.trim();rec.titleMy=$("#jf_titleMy").value.trim();
 rec.field=$("#jf_field").value;rec.loc=$("#jf_loc").value.trim();rec.salary=$("#jf_salary").value.trim();
 rec.type=$("#jf_type").value.trim();rec.jlpt=$("#jf_jlpt").value;rec.exp=$("#jf_exp").value.trim();
-rec.desc=$("#jf_desc").value.trim();rec.descEn=$("#jf_descEn").value.trim();rec.descMy=$("#jf_descMy").value.trim();rec.published=$("#jf_published").checked;rec.sample=$("#jf_sample").checked;
-if(!editingJob)jobs.unshift(rec);
-saveJobs();$("#jobFormWrap").innerHTML="";editingJob=null;
+rec.desc=$("#jf_desc").value.trim();rec.descEn=$("#jf_descEn").value.trim();rec.descMy=$("#jf_descMy").value.trim();
+rec.reqJa=$("#jf_reqJa").value.trim();rec.reqEn=$("#jf_reqEn").value.trim();rec.reqMy=$("#jf_reqMy").value.trim();
+rec.published=$("#jf_published").checked;rec.sample=$("#jf_sample").checked;
+try{
+var rows;
+if(editingJob){
+rows=await sbApi("/rest/v1/jobs?id=eq."+encodeURIComponent(rec.id),
+{method:"PATCH",auth:true,prefer:"return=representation",body:jobToRow(rec)});
+}else{
+rows=await sbApi("/rest/v1/jobs",
+{method:"POST",auth:true,prefer:"return=representation",body:jobToRow(rec)});
+}
+var saved=jobFromRow(rows[0]);
+var idx=-1;jobs.forEach(function(j,i){if(j.id===saved.id)idx=i;});
+if(idx>=0)jobs[idx]=saved;else jobs.unshift(saved);
+$("#jobFormWrap").innerHTML="";editingJob=null;
 renderAdminJobs();renderJobs();toast(t("adSaved"));
+}catch(err){
+toast(t("adSaveFail")+" "+err.message);
+}finally{saveBtn.disabled=false;}
 });
 $("#jobFormWrap").scrollIntoView({behavior:"smooth",block:"start"});
 }
 $("#addJobBtn").addEventListener("click",function(){openJobForm(null);});
 
 /* ================= settings ================= */
-$("#pinChangeForm").addEventListener("submit",function(e){
+$("#pinChangeForm").addEventListener("submit",async function(e){
 e.preventDefault();
-var a=$("#newPin").value.trim(),b=$("#newPin2").value.trim();
-if(a.length<4||a!==b||!/^\d+$/.test(a)){toast(t("adPinMismatch"));return;}
-lsSet(LS.pin,a);$("#newPin").value="";$("#newPin2").value="";toast(t("adPinChanged"));
+var a=$("#newPin").value,b=$("#newPin2").value;
+if(a.length<6||a!==b){toast(t("adPinMismatch"));return;}
+var btn=e.target.querySelector('button[type="submit"]');btn.disabled=true;
+try{
+await sbApi("/auth/v1/user",{method:"PUT",auth:true,body:{password:a}});
+$("#newPin").value="";$("#newPin2").value="";toast(t("adPinChanged"));
+}catch(err){toast(t("adSaveFail")+" "+err.message);}
+finally{btn.disabled=false;}
 });
 $("#exportJsonBtn").addEventListener("click",function(){
-var slim=candidates.map(function(c){var x={};for(var k in c)if(k!=="cvData")x[k]=c[k];return x;});
-download("apex-talent-backup.json",JSON.stringify({exportedAt:new Date().toISOString(),candidates:slim,jobs:jobs,counter:lsGet(LS.counter,null),textOverrides:textOverrides},null,2),"application/json");
+download("apex-talent-backup.json",JSON.stringify({exportedAt:new Date().toISOString(),
+candidates:candidates,jobs:jobs,textOverrides:textOverrides},null,2),"application/json");
 });
+async function importToBackend(data){
+var existing={};candidates.forEach(function(c){existing[c.id]=1;});
+var base=nextCandNumber();
+for(var i=0;i<(data.candidates||[]).length;i++){
+var c=data.candidates[i];
+if(!c||!c.name)continue;
+if(!c.id||existing[c.id])c.id=candCode(base++);
+existing[c.id]=1;
+var rec={id:c.id,name:c.name,katakana:c.katakana||"",dob:c.dob||"",nationality:c.nationality||"Myanmar",
+jlpt:c.jlpt||"-",field:c.field||"other",expYears:c.expYears||"",status:c.status||"new",
+visa:c.visa||"",visaExpiry:c.visaExpiry||"",location:c.location||"",phone:c.phone||"",
+email:c.email||"",currentJob:c.currentJob||"",start:c.start||"",salary:c.salary||"",
+introduced:c.introduced||"",cvNotes:c.cvNotes||"",notes:c.notes||"",
+cvPath:"",cvName:c.cvName||""};
+await sbApi("/rest/v1/candidates",{method:"POST",auth:true,prefer:"return=minimal",body:candToRow(rec)});
+}
+for(var j=0;j<(data.jobs||[]).length;j++){
+var job=data.jobs[j];if(!job||!(job.titleJa||job.titleEn||job.titleMy))continue;
+await sbApi("/rest/v1/jobs",{method:"POST",auth:true,prefer:"return=minimal",body:jobToRow(job)});
+}
+if(data.textOverrides&&typeof data.textOverrides==="object"){
+["ja","en","my"].forEach(function(l){
+if(data.textOverrides[l]&&typeof data.textOverrides[l]==="object")textOverrides[l]=data.textOverrides[l];});
+saveTextOverrides();
+var keys={};
+["ja","en","my"].forEach(function(l){Object.keys(textOverrides[l]).forEach(function(k){keys[k]=1;});});
+await pushTextKeys(Object.keys(keys));
+}
+await loadAdminData();
+}
 $("#importJsonFile").addEventListener("change",function(e){
 var file=e.target.files[0];if(!file)return;
 var reader=new FileReader();
-reader.onload=function(){
+reader.onload=async function(){
 try{
 var data=JSON.parse(reader.result);
-if(!Array.isArray(data.candidates)||!Array.isArray(data.jobs))throw new Error("bad");
-candidates=sanitizeCandidates(data.candidates);jobs=data.jobs;
-if(data.counter)lsSet(LS.counter,data.counter);
-if(data.textOverrides&&typeof data.textOverrides==="object"){["ja","en","my"].forEach(function(l){if(data.textOverrides[l]&&typeof data.textOverrides[l]==="object")textOverrides[l]=data.textOverrides[l];});saveTextOverrides();applyLang();}
-saveCandidates();saveJobs();renderStats();renderCandidates();renderAdminJobs();renderJobs();
+if(!Array.isArray(data.candidates)&&!Array.isArray(data.jobs))throw new Error("bad");
+await importToBackend(data);
 toast(t("adImported"));
-}catch(err){toast(t("adImportFail"));}
+}catch(err){toast(t("adImportFail")+" "+(err.message||""));}
 e.target.value="";
 };
 reader.readAsText(file);
 });
-$("#wipeBtn").addEventListener("click",function(){
-var b=this;
-if(b.dataset.armed){
-candidates=[];jobs=[];saveCandidates();saveJobs();
-lsSet(LS.counter,{year:new Date().getFullYear(),n:0});
-delete b.dataset.armed;b.textContent=t("adWipe");
-renderStats();renderCandidates();renderAdminJobs();renderJobs();toast(t("adWiped"));
-}else{b.dataset.armed="1";b.textContent=t("adWipeConfirm");setTimeout(function(){delete b.dataset.armed;b.textContent=t("adWipe");},4000);}
+$("#migrateBtn").addEventListener("click",async function(){
+var old=localOldData();
+if(!old.candidates.length&&!old.jobs.length){toast(t("adMigrateNone"));return;}
+var btn=this;btn.disabled=true;
+try{
+await importToBackend(old);
+try{localStorage.removeItem(LS.cand);localStorage.removeItem(LS.jobs);}catch(e){}
+updateMigrateInfo();
+toast(t("adMigrated"));
+}catch(err){toast(t("adSaveFail")+" "+err.message);}
+finally{btn.disabled=false;}
 });
 
 
@@ -1731,7 +2251,7 @@ var TEXT_GROUPS=[
 ["grpStatus",function(k){return k.indexOf("st")===0||k.indexOf("fd")===0;}]
 ];
 var TX_LANGS=[["ja","日本語"],["en","English"],["my","မြန်မာ"]];
-var txBuilt=false,txSaveTimer=null,txGroupKeys={};
+var txBuilt=false,txSaveTimer=null,txGroupKeys={},txDirtyKeys={};
 function allTextKeys(){
 var seen={},keys=[];
 TX_LANGS.forEach(function(L){Object.keys(DEFAULT_I18N[L[0]]).forEach(function(k){
@@ -1761,9 +2281,23 @@ var el=$("#txStatus");if(!el)return;
 var d=new Date();var hh=String(d.getHours()).padStart(2,"0"),mm=String(d.getMinutes()).padStart(2,"0"),ss=String(d.getSeconds()).padStart(2,"0");
 el.textContent="✓ "+t("txSaved")+" "+hh+":"+mm+":"+ss;
 }
-function txScheduleSave(){
+function txScheduleSave(key){
+if(key)txDirtyKeys[key]=1;
+saveTextOverrides();applyTextLight();txUpdateCounts();
 clearTimeout(txSaveTimer);
-txSaveTimer=setTimeout(function(){saveTextOverrides();applyTextLight();txStatusSaved();txUpdateCounts();},450);
+txSaveTimer=setTimeout(txPushDirty,700);
+}
+async function txPushDirty(){
+var keys=Object.keys(txDirtyKeys);
+if(!keys.length){txStatusSaved();return;}
+try{
+await pushTextKeys(keys);
+keys.forEach(function(k){delete txDirtyKeys[k];});
+pendingLocalTexts={ja:{},en:{},my:{}};
+txStatusSaved();
+}catch(e){
+var el=$("#txStatus");if(el)el.textContent="⚠ "+t("txSaveFail");
+}
 }
 function txRowHtml(key){
 var mod=txIsModified(key);
@@ -1861,7 +2395,7 @@ else textOverrides[l][key]=ta.value;
 ta.classList.toggle("tx-dirty",ta.value!==def);
 var row=ta.closest(".tx-row");
 if(row){var dot=row.querySelector(".tx-dot");if(dot)dot.classList.toggle("hidden",!txIsModified(key));}
-txScheduleSave();
+txScheduleSave(key);
 });
 $("#txList").addEventListener("click",function(e){
 var b=e.target.closest?e.target.closest("[data-tx-reset]"):null;
@@ -1869,6 +2403,7 @@ if(!b)return;
 var key=b.getAttribute("data-tx-reset");
 TX_LANGS.forEach(function(L){delete textOverrides[L[0]][key];});
 saveTextOverrides();applyTextLight();
+txDirtyKeys[key]=1;txPushDirty();
 var row=b.closest(".tx-row");
 if(row){
 Array.prototype.forEach.call(row.querySelectorAll("textarea"),function(ta){
@@ -1876,7 +2411,7 @@ ta.value=(DEFAULT_I18N[ta.getAttribute("data-tx-lang")]||{})[key]||"";
 ta.classList.remove("tx-dirty");});
 var dot=row.querySelector(".tx-dot");if(dot)dot.classList.add("hidden");
 }
-txUpdateCounts();txStatusSaved();toast(t("txSaved"));
+txUpdateCounts();toast(t("txSaved"));
 });
 $("#txSearch").addEventListener("input",txApplyFilter);
 $("#txModOnly").addEventListener("change",txApplyFilter);
@@ -1886,15 +2421,22 @@ var v=b.getAttribute("data-txlang");
 var list=$("#txList");
 list.className=v==="all"?"":"tx-only-"+v;
 });});
-$("#txSaveBtn").addEventListener("click",function(){
-clearTimeout(txSaveTimer);saveTextOverrides();applyTextLight();txStatusSaved();txUpdateCounts();toast(t("txSaved"));
+$("#txSaveBtn").addEventListener("click",async function(){
+clearTimeout(txSaveTimer);saveTextOverrides();applyTextLight();txUpdateCounts();
+allTextKeys().forEach(function(k){if(txIsModified(k))txDirtyKeys[k]=1;});
+await txPushDirty();
+if(!Object.keys(txDirtyKeys).length)toast(t("txSaved"));
 });
-$("#txResetAllBtn").addEventListener("click",function(){
+$("#txResetAllBtn").addEventListener("click",async function(){
 var b=this;
 if(b.dataset.armed){
-textOverrides={ja:{},en:{},my:{}};saveTextOverrides();applyTextLight();
-delete b.dataset.armed;b.textContent=t("txResetAll");
-renderTextEditor();txStatusSaved();toast(t("txSaved"));
+delete b.dataset.armed;b.textContent=t("txResetAll");b.disabled=true;
+try{
+await sbApi("/rest/v1/site_texts?key=not.is.null",{method:"DELETE",auth:true,prefer:"return=minimal"});
+textOverrides={ja:{},en:{},my:{}};pendingLocalTexts={ja:{},en:{},my:{}};txDirtyKeys={};
+saveTextOverrides();applyTextLight();renderTextEditor();txStatusSaved();toast(t("txSaved"));
+}catch(e){toast(t("adSaveFail")+" "+e.message);}
+finally{b.disabled=false;}
 }else{b.dataset.armed="1";b.textContent=t("txResetAllConfirm");
 setTimeout(function(){delete b.dataset.armed;b.textContent=t("txResetAll");},4000);}
 });
@@ -1909,7 +2451,7 @@ overrides:textOverrides,texts:effective},null,2),"application/json");
 $("#txImportFile").addEventListener("change",function(e){
 var file=e.target.files[0];if(!file)return;
 var reader=new FileReader();
-reader.onload=function(){
+reader.onload=async function(){
 try{
 var data=JSON.parse(reader.result);
 var src=data.overrides||data.texts||data;
@@ -1925,6 +2467,11 @@ if(obj[k]!==((DEFAULT_I18N[L[0]]||{})[k]||""))next[L[0]][k]=obj[k];
 }});});
 if(!found)throw new Error("empty");
 textOverrides=next;saveTextOverrides();applyLang();renderTextEditor();
+await sbApi("/rest/v1/site_texts?key=not.is.null",{method:"DELETE",auth:true,prefer:"return=minimal"});
+var keys={};
+TX_LANGS.forEach(function(L){Object.keys(textOverrides[L[0]]).forEach(function(k){keys[k]=1;});});
+await pushTextKeys(Object.keys(keys));
+pendingLocalTexts={ja:{},en:{},my:{}};
 toast(t("txImported"));
 }catch(err){toast(t("txImportFail"));}
 e.target.value="";
@@ -1936,6 +2483,8 @@ reader.readAsText(file);
 $("#year").textContent=new Date().getFullYear();
 applyLang();
 initAnimations();
+restoreSession();
+loadPublicData();
 </script>
 </body>
 </html>
