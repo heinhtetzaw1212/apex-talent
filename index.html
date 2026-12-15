@@ -14,7 +14,7 @@
 :root{
   --navy:#0a1730; --navy2:#0e2148; --navy3:#132c5e;
   --gold:#c9a45c; --gold2:#e6c87e; --gold-soft:#f3e8cf;
-  --paper:#f7f5f0; --card:#ffffff; --ink:#16233d; --muted:#5b6a85;
+  --paper:#f8f9fb; --card:#ffffff; --ink:#16233d; --muted:#5b6a85;
   --line:#e2ddcf; --line2:#d8deea;
   --ok:#1c7c4d; --warn:#b26a00; --bad:#b3261e;
   --radius:16px; --shadow:0 14px 36px rgba(10,23,48,.13);
@@ -342,6 +342,107 @@ body.lang-my nav.mainnav a::after{left:6px;right:6px}
   .tx-group>summary{padding:15px 14px;font-size:15px}
 }
 
+
+/* ---------- white-based theme ---------- */
+body{background:#ffffff}
+header{background:rgba(255,255,255,.97);color:var(--navy);box-shadow:0 1px 0 var(--line2),0 6px 24px rgba(10,23,48,.06)}
+header.scrolled{box-shadow:0 12px 34px rgba(10,23,48,.13)}
+.brand .bname{color:var(--navy)}
+.brand .bsub{color:#9a742a}
+.brand img{box-shadow:0 4px 14px rgba(10,23,48,.18)}
+nav.mainnav a{color:#3d4e6e}
+nav.mainnav a:hover{background:#f1f4fa;color:var(--navy)}
+nav.mainnav a::after{background:var(--gold)}
+nav.mainnav a.active{color:#8a6a24}
+.langsw{background:#f1f4fa;border-color:var(--line2)}
+.langsw button{color:#3d4e6e}
+.langsw button.on{background:var(--gold);color:var(--navy)}
+.menu-btn{border-color:var(--line2);background:#ffffff}
+.menu-btn span{background:var(--navy)}
+.hero{background:radial-gradient(900px 520px at 88% -12%,rgba(230,200,126,.28) 0%,transparent 58%),radial-gradient(760px 480px at -8% 110%,rgba(19,44,94,.07) 0%,transparent 60%),linear-gradient(165deg,#ffffff 0%,#f8f6f0 78%);color:var(--navy);border-bottom:1px solid var(--line)}
+.hero .kick{color:#9a742a}
+.hero h1{color:var(--navy)}
+.hero h1 .gold{color:#a07c2c}
+.hero .lead{color:#46597a}
+.btn-ghost{background:#ffffff;color:var(--navy);border-color:#c3cede}
+.btn-ghost:hover{border-color:var(--gold);color:#8a6a24}
+.hstat{background:#ffffff;border-color:#e3d5b3;color:var(--navy);box-shadow:0 6px 18px rgba(10,23,48,.06)}
+.hstat b{color:#9a742a}
+.hero-logo .logo-frame{background:var(--navy);padding:16px;border:1px solid #e3d5b3;border-radius:26px;box-shadow:0 26px 60px rgba(10,23,48,.20)}
+.hero-logo img{width:min(300px,68vw);border:0;box-shadow:none;border-radius:16px}
+.sec-head .kick{color:#8a6a24}
+#about{background:#ffffff}
+.fields-strip{background:#f4f7fb;color:var(--navy);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.field-cell{border-left-color:var(--line2)}
+.field-cell .ficon{color:#a07c2c}
+.field-cell p{color:var(--muted)}
+.field-cell:hover{background:rgba(201,164,92,.07)}
+#clients{background:#ffffff}
+.dark-sec{background:linear-gradient(165deg,#faf7f0 0%,#f4f7fb 100%);color:var(--navy)}
+.dark-sec .sec-head p{color:var(--muted)}
+.dark-sec .card{background:#ffffff;border-color:var(--line2);box-shadow:0 6px 20px rgba(10,23,48,.05)}
+.dark-sec .card p{color:var(--muted)}
+.dark-sec .check-list li{color:var(--ink)}
+.dark-sec .check-list li::before{background:var(--gold-soft);color:#8a6d2f}
+.dark-sec .card:hover{box-shadow:0 18px 38px rgba(10,23,48,.12);border-color:#d9c48f}
+#jobs{background:#ffffff}
+#contact{background:#ffffff}
+.card,.job,.step{border-color:var(--line2);box-shadow:0 6px 20px rgba(10,23,48,.05)}
+.admin-bar{background:#ffffff;color:var(--navy);box-shadow:0 1px 0 var(--line2),0 6px 24px rgba(10,23,48,.06)}
+#adminView{background:var(--paper)}
+@media (max-width:1024px){
+  .mobile-nav{background:#ffffff;border-top:1px solid #e7dcbf;box-shadow:0 30px 50px rgba(10,23,48,.16)}
+  .mobile-nav a{color:var(--navy);border-bottom-color:var(--line2)}
+  .mobile-nav a .mnum,.mobile-nav a .marr{color:#9a742a}
+  .mobile-nav a:hover,.mobile-nav a.active{color:#8a6a24}
+}
+@media (max-width:960px){
+  .field-cell{border-top-color:var(--line2)}
+}
+
+/* ---------- about us ---------- */
+.about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:start}
+.about-copy .ab-lead{font-size:17.5px;font-weight:600;color:var(--navy);line-height:1.8}
+.about-copy .about-body{margin-top:16px;color:var(--muted);font-size:15.5px}
+.bridge-motif{display:flex;align-items:center;gap:16px;margin-top:34px}
+.bm-end{display:flex;flex-direction:column;line-height:1.4;flex:none}
+.bm-end b{font-size:16px;color:var(--navy)}
+.bm-end small{font-size:12px;color:var(--muted);font-weight:600}
+.bm-end.right{text-align:right}
+.bm-line{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--navy),var(--gold) 55%,var(--gold2));position:relative;min-width:40px}
+.bm-line::before,.bm-line::after{content:"";position:absolute;top:50%;width:9px;height:9px;border-radius:50%;transform:translateY(-50%)}
+.bm-line::before{left:0;background:var(--navy)}
+.bm-line::after{right:0;background:var(--gold)}
+.about-panel{background:linear-gradient(165deg,#ffffff 0%,#fbf7ec 100%);border:1px solid #e7dcbf;border-radius:20px;padding:6px 28px;box-shadow:0 14px 36px rgba(10,23,48,.08)}
+.pillar{display:flex;gap:18px;padding:22px 0;border-bottom:1px solid #eee3c8}
+.pillar .pnum{flex:none;width:38px;height:38px;border-radius:50%;background:#ffffff;border:1.5px solid var(--gold);color:#8a6a24;font-family:Archivo,sans-serif;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.pillar h3{font-size:16.5px;margin-bottom:4px}
+.pillar p{font-size:14px;color:var(--muted)}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:22px 0 26px;text-align:center}
+.about-stats b{display:block;font-family:Archivo,sans-serif;font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+.about-stats span{font-size:12.5px;color:var(--muted);font-weight:600}
+@media (max-width:960px){
+  .about-grid{grid-template-columns:1fr;gap:34px}
+}
+@media (max-width:600px){
+  .about-panel{padding:2px 20px}
+  .about-stats b{font-size:20px}
+  .bridge-motif{gap:12px}
+}
+
+
+/* 8 nav items (About added): keep desktop header on one line */
+nav.mainnav a{font-size:12.5px;padding:9px 6px}
+nav.mainnav a::after{left:6px;right:6px}
+body.lang-my nav.mainnav a{font-size:11.5px;padding:9px 4px}
+body.lang-my nav.mainnav a::after{left:4px;right:4px}
+@media (max-width:1180px){
+  nav.mainnav a{font-size:12px;padding:8px 5px}
+  body.lang-my nav.mainnav a{font-size:11px;padding:8px 3px}
+  .langsw button{padding:7px 9px}
+  .brand .bname{font-size:14px}
+}
+
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}.mobile-nav a{opacity:1;transform:none}}
 </style>
 </head>
@@ -355,6 +456,7 @@ body.lang-my nav.mainnav a::after{left:6px;right:6px}
     </a>
     <nav class="mainnav" aria-label="Main">
       <a href="#top" data-i18n="navHome">ホーム</a>
+      <a href="#about" data-i18n="navAbout">私たちについて</a>
       <a href="#fields" data-i18n="navFields">分野</a>
       <a href="#clients" data-i18n="navClients">企業の皆さまへ</a>
       <a href="#candidates" data-i18n="navCandidates">求職者の皆さまへ</a>
@@ -371,12 +473,13 @@ body.lang-my nav.mainnav a::after{left:6px;right:6px}
   </div>
   <nav class="mobile-nav" id="mobileNav" aria-label="Menu" aria-hidden="true">
     <a href="#top"><span class="mnum">01</span><span data-i18n="navHome">ホーム</span><span class="marr">→</span></a>
-    <a href="#fields"><span class="mnum">02</span><span data-i18n="navFields">分野</span><span class="marr">→</span></a>
-    <a href="#clients"><span class="mnum">03</span><span data-i18n="navClients">企業の皆さまへ</span><span class="marr">→</span></a>
-    <a href="#candidates"><span class="mnum">04</span><span data-i18n="navCandidates">求職者の皆さまへ</span><span class="marr">→</span></a>
-    <a href="#jobs"><span class="mnum">05</span><span data-i18n="navJobs">求人情報</span><span class="marr">→</span></a>
-    <a href="#process"><span class="mnum">06</span><span data-i18n="navProcess">ご紹介の流れ</span><span class="marr">→</span></a>
-    <a href="#contact"><span class="mnum">07</span><span data-i18n="navContact">お問い合わせ</span><span class="marr">→</span></a>
+    <a href="#about"><span class="mnum">02</span><span data-i18n="navAbout">私たちについて</span><span class="marr">→</span></a>
+    <a href="#fields"><span class="mnum">03</span><span data-i18n="navFields">分野</span><span class="marr">→</span></a>
+    <a href="#clients"><span class="mnum">04</span><span data-i18n="navClients">企業の皆さまへ</span><span class="marr">→</span></a>
+    <a href="#candidates"><span class="mnum">05</span><span data-i18n="navCandidates">求職者の皆さまへ</span><span class="marr">→</span></a>
+    <a href="#jobs"><span class="mnum">06</span><span data-i18n="navJobs">求人情報</span><span class="marr">→</span></a>
+    <a href="#process"><span class="mnum">07</span><span data-i18n="navProcess">ご紹介の流れ</span><span class="marr">→</span></a>
+    <a href="#contact"><span class="mnum">08</span><span data-i18n="navContact">お問い合わせ</span><span class="marr">→</span></a>
   </nav>
 </header>
 
@@ -404,6 +507,36 @@ body.lang-my nav.mainnav a::after{left:6px;right:6px}
     </div>
     <svg class="bridge-line" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0,32 Q720,-28 1440,32" fill="none" stroke="#c9a45c" stroke-width="2.5" opacity=".65"/></svg>
   </div>
+
+  <!-- ABOUT US -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="about-copy">
+        <div class="sec-head" style="margin-bottom:20px">
+          <p class="kick" data-i18n="kickAbout">ABOUT US</p>
+          <h2 data-i18n="abTitle">ミャンマーと日本をつなぐ、エンジニアの架け橋</h2>
+        </div>
+        <p class="ab-lead" data-i18n="abLead">Apex Talentは、ミャンマーの優秀なエンジニアと、日本の企業・現場をつなぐ人材紹介サービスです。</p>
+        <p class="about-body" data-i18n="abBody1">ロゴの「A」に架かる橋のように、私たちは二つの国のあいだに橋を架ける存在でありたいと考えています。施工管理・CAD・プラント・電気設備（MEP）の分野で実務経験を持つエンジニアを、日本語力と経歴を丁寧に確認したうえでご紹介します。</p>
+        <p class="about-body" data-i18n="abBody2">大切にしているのは、数ではなく「長く活躍できるマッチング」です。企業さまには現場で通用する人材を、エンジニアの皆さまには安心して働ける職場を。面談から入社後まで、日本語とミャンマー語の両方で寄り添います。</p>
+        <div class="bridge-motif">
+          <span class="bm-end"><b data-i18n="abBridgeFrom">ミャンマー</b><small data-i18n="abBridgeFromSub">優秀なエンジニア</small></span>
+          <span class="bm-line" aria-hidden="true"></span>
+          <span class="bm-end right"><b data-i18n="abBridgeTo">日本</b><small data-i18n="abBridgeToSub">企業・現場</small></span>
+        </div>
+      </div>
+      <div class="about-panel">
+        <div class="pillar"><span class="pnum">01</span><div><h3 data-i18n="abP1t">日本語力を実際に確認</h3><p data-i18n="abP1d">JLPTの級だけでなく、面談での会話力を確認し、現場の指示を理解できるかを見極めます。</p></div></div>
+        <div class="pillar"><span class="pnum">02</span><div><h3 data-i18n="abP2t">経験と人柄を丁寧に選考</h3><p data-i18n="abP2d">学歴・実務経験・ビザ・希望条件に加え、長く働く意思まで確認してからご紹介します。</p></div></div>
+        <div class="pillar"><span class="pnum">03</span><div><h3 data-i18n="abP3t">入社後まで伴走</h3><p data-i18n="abP3d">条件確認や入社手続きはもちろん、入社後の困りごとも両言語でサポートします。</p></div></div>
+        <div class="about-stats">
+          <div><b data-i18n="abStat1n">4</b><span data-i18n="abStat1l">対応分野</span></div>
+          <div><b data-i18n="abStat2n">3</b><span data-i18n="abStat2l">対応言語</span></div>
+          <div><b data-i18n="abStat3n">N2</b><span data-i18n="abStat3l">日本語レベル中心</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- FIELDS -->
   <div class="fields-strip" id="fields">
@@ -487,7 +620,7 @@ body.lang-my nav.mainnav a::after{left:6px;right:6px}
   </section>
 
   <!-- PROCESS -->
-  <section id="process" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <section id="process" style="background:#f4f7fb;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)">
     <div class="wrap">
       <div class="sec-head">
         <p class="kick" data-i18n="kickProcess">PROCESS</p>
@@ -552,6 +685,7 @@ body.lang-my nav.mainnav a::after{left:6px;right:6px}
         <span style="font-size:12px" data-i18n="footTag">ミャンマー人エンジニアの人材紹介</span></span>
       </div>
       <nav>
+        <a href="#about" data-i18n="navAbout">私たちについて</a>
         <a href="#clients" data-i18n="navClients">企業の皆さまへ</a>
         <a href="#candidates" data-i18n="navCandidates">求職者の皆さまへ</a>
         <a href="#jobs" data-i18n="navJobs">求人情報</a>
@@ -917,6 +1051,16 @@ var JLPTS=["N1","N2","N3","N4","N5","-"];
 /* extra strings (nav, kicks, site-text editor) + editable-text overrides */
 Object.assign(I18N.ja,{
  navHome:"ホーム",navFields:"分野",brandSub:"ENGINEER RECRUITMENT",menuLabel:"メニュー",
+ navAbout:"私たちについて",kickAbout:"ABOUT US",grpAbout:"私たちについて（About Us）",
+ abTitle:"ミャンマーと日本をつなぐ、エンジニアの架け橋",
+ abLead:"Apex Talentは、ミャンマーの優秀なエンジニアと、日本の企業・現場をつなぐ人材紹介サービスです。",
+ abBody1:"ロゴの「A」に架かる橋のように、私たちは二つの国のあいだに橋を架ける存在でありたいと考えています。施工管理・CAD・プラント・電気設備（MEP）の分野で実務経験を持つエンジニアを、日本語力と経歴を丁寧に確認したうえでご紹介します。",
+ abBody2:"大切にしているのは、数ではなく「長く活躍できるマッチング」です。企業さまには現場で通用する人材を、エンジニアの皆さまには安心して働ける職場を。面談から入社後まで、日本語とミャンマー語の両方で寄り添います。",
+ abBridgeFrom:"ミャンマー",abBridgeFromSub:"優秀なエンジニア",abBridgeTo:"日本",abBridgeToSub:"企業・現場",
+ abP1t:"日本語力を実際に確認",abP1d:"JLPTの級だけでなく、面談での会話力を確認し、現場の指示を理解できるかを見極めます。",
+ abP2t:"経験と人柄を丁寧に選考",abP2d:"学歴・実務経験・ビザ・希望条件に加え、長く働く意思まで確認してからご紹介します。",
+ abP3t:"入社後まで伴走",abP3d:"条件確認や入社手続きはもちろん、入社後の困りごとも両言語でサポートします。",
+ abStat1n:"4",abStat1l:"対応分野",abStat2n:"3",abStat2l:"対応言語",abStat3n:"N2",abStat3l:"日本語レベル中心",
  heroKick:"MYANMAR ENGINEERS × JAPAN",kickClients:"FOR COMPANIES",kickCandidates:"FOR ENGINEERS",
  kickJobs:"OPEN POSITIONS",kickProcess:"PROCESS",kickContact:"CONTACT",
  statJlptLabel:"JLPT",statDegreeLabel:"DEGREE",statFieldLabel:"FIELD",
@@ -935,6 +1079,16 @@ Object.assign(I18N.ja,{
 });
 Object.assign(I18N.en,{
  navHome:"Home",navFields:"Fields",brandSub:"ENGINEER RECRUITMENT",menuLabel:"Menu",
+ navAbout:"About Us",kickAbout:"ABOUT US",grpAbout:"About Us",
+ abTitle:"A bridge between Myanmar engineers and Japan",
+ abLead:"Apex Talent is a recruitment service connecting talented Myanmar engineers with Japanese companies and worksites.",
+ abBody1:"Like the bridge crossing the “A” in our logo, we want to be a bridge between two countries. We introduce engineers with hands-on experience in construction management, CAD, plant engineering and electrical/MEP — after carefully checking their Japanese ability and background.",
+ abBody2:"What matters to us is not numbers, but matches that last. For companies, engineers who can perform on site; for engineers, workplaces where they can build a career with confidence. From interview to after joining, we support both sides in Japanese and Myanmar.",
+ abBridgeFrom:"Myanmar",abBridgeFromSub:"Talented engineers",abBridgeTo:"Japan",abBridgeToSub:"Companies & worksites",
+ abP1t:"Real Japanese, checked in person",abP1d:"Beyond the JLPT level, we interview candidates to confirm conversation ability and whether they can follow site instructions.",
+ abP2t:"Careful selection, experience and character",abP2d:"Education, work experience, visa and desired conditions — plus the commitment to stay long-term — are all checked before introduction.",
+ abP3t:"Support beyond joining",abP3d:"From confirming conditions and onboarding paperwork to everyday questions after joining, we help in both languages.",
+ abStat1n:"4",abStat1l:"Fields covered",abStat2n:"3",abStat2l:"Languages",abStat3n:"N2",abStat3l:"Typical Japanese level",
  heroKick:"MYANMAR ENGINEERS × JAPAN",kickClients:"FOR COMPANIES",kickCandidates:"FOR ENGINEERS",
  kickJobs:"OPEN POSITIONS",kickProcess:"PROCESS",kickContact:"CONTACT",
  statJlptLabel:"JLPT",statDegreeLabel:"DEGREE",statFieldLabel:"FIELD",
@@ -953,6 +1107,16 @@ Object.assign(I18N.en,{
 });
 Object.assign(I18N.my,{
  navHome:"ပင်မစာမျက်နှာ",navFields:"နယ်ပယ်များ",brandSub:"ENGINEER RECRUITMENT",menuLabel:"မီနူး",
+ navAbout:"ကျွန်ုပ်တို့အကြောင်း",kickAbout:"ABOUT US",grpAbout:"ကျွန်ုပ်တို့အကြောင်း (About Us)",
+ abTitle:"မြန်မာအင်ဂျင်နီယာများနှင့် ဂျပန်ကို ဆက်သွယ်ပေးသော တံတား",
+ abLead:"Apex Talent သည် မြန်မာအင်ဂျင်နီယာကောင်းများကို ဂျပန်ကုမ္ပဏီများနှင့် လုပ်ငန်းခွင်များသို့ ဆက်သွယ်ပေးသော လူအရင်းအမြစ်မိတ်ဆက်ဝန်ဆောင်မှု ဖြစ်သည်။",
+ abBody1:"ကျွန်ုပ်တို့၏ လိုဂိုရှိ “A” ကို ဖြတ်သန်းထားသော တံတားကဲ့သို့ နိုင်ငံနှစ်ခုအကြား တံတားတစ်စင်း ဖြစ်လိုပါသည်။ ဆောက်လုပ်ရေးစီမံခန့်ခွဲမှု၊ CAD၊ Plant နှင့် လျှပ်စစ်/MEP နယ်ပယ်များတွင် လက်တွေ့အတွေ့အကြုံရှိသော အင်ဂျင်နီယာများကို ဂျပန်ဘာသာစွမ်းရည်နှင့် နောက်ခံကို ဂရုတစိုက် စစ်ဆေးပြီးမှ မိတ်ဆက်ပေးပါသည်။",
+ abBody2:"ကျွန်ုပ်တို့ အလေးထားသည်မှာ အရေအတွက်မဟုတ်ဘဲ ရေရှည်အောင်မြင်နိုင်သော ကိုက်ညီမှု ဖြစ်သည်။ ကုမ္ပဏီများအတွက် လုပ်ငန်းခွင်တွင် အမှန်တကယ် အသုံးချနိုင်သောသူများကို၊ အင်ဂျင်နီယာများအတွက် စိတ်ချလက်ချ လုပ်ကိုင်နိုင်သော လုပ်ငန်းခွင်များကို ပေးလိုပါသည်။ အင်တာဗျူးမှသည် အလုပ်ဝင်ပြီးနောက်အထိ ဂျပန်ဘာသာနှင့် မြန်မာဘာသာနှစ်မျိုးလုံးဖြင့် ပံ့ပိုးပေးပါသည်။",
+ abBridgeFrom:"မြန်မာ",abBridgeFromSub:"အင်ဂျင်နီယာကောင်းများ",abBridgeTo:"ဂျပန်",abBridgeToSub:"ကုမ္ပဏီနှင့် လုပ်ငန်းခွင်",
+ abP1t:"ဂျပန်ဘာသာစွမ်းရည်ကို အမှန်တကယ် စစ်ဆေး",abP1d:"JLPT အဆင့်သာမက အင်တာဗျူးတွင် စကားပြောနိုင်စွမ်းနှင့် လုပ်ငန်းခွင်ညွှန်ကြားချက်များကို နားလည်နိုင်မှုကိုပါ စစ်ဆေးပါသည်။",
+ abP2t:"အတွေ့အကြုံနှင့် စိတ်နေစိတ်ထားကို ဂရုတစိုက် ရွေးချယ်",abP2d:"ပညာအရည်အချင်း၊ လုပ်ငန်းအတွေ့အကြုံ၊ ဗီဇာနှင့် လိုချင်သောအခြေအနေများအပြင် ရေရှည်လုပ်ကိုင်လိုစိတ်ကိုပါ စစ်ဆေးပြီးမှ မိတ်ဆက်ပေးပါသည်။",
+ abP3t:"အလုပ်ဝင်ပြီးနောက်အထိ လိုက်ပါပံ့ပိုး",abP3d:"အခြေအနေအတည်ပြုခြင်းနှင့် အလုပ်ဝင်စာရွက်စာတမ်းများမှသည် အလုပ်ဝင်ပြီးနောက် အခက်အခဲများအထိ ဘာသာနှစ်မျိုးလုံးဖြင့် ကူညီပေးပါသည်။",
+ abStat1n:"4",abStat1l:"နယ်ပယ်များ",abStat2n:"3",abStat2l:"ဘာသာစကားများ",abStat3n:"N2",abStat3l:"ဂျပန်ဘာသာအဆင့် အဓိက",
  heroKick:"MYANMAR ENGINEERS × JAPAN",kickClients:"FOR COMPANIES",kickCandidates:"FOR ENGINEERS",
  kickJobs:"OPEN POSITIONS",kickProcess:"PROCESS",kickContact:"CONTACT",
  statJlptLabel:"JLPT",statDegreeLabel:"DEGREE",statFieldLabel:"FIELD",
@@ -1432,7 +1596,7 @@ window.addEventListener("resize",function(){if(window.innerWidth>1024)setOpen(fa
 var header=document.querySelector("header");
 window.addEventListener("scroll",function(){header.classList.toggle("scrolled",window.scrollY>10);},{passive:true});
 /* scrollspy */
-var ids=["top","fields","clients","candidates","jobs","process","contact"];
+var ids=["top","about","fields","clients","candidates","jobs","process","contact"];
 if("IntersectionObserver" in window){
 var spy=new IntersectionObserver(function(entries){
 entries.forEach(function(en){
@@ -1453,7 +1617,7 @@ if(!revealObserver)return;
 $$(".reveal:not(.in)").forEach(function(el){revealObserver.observe(el);});
 }
 function initAnimations(){
-var sels=".sec-head,.field-cell,.card,.step,.hstat,.contact-grid .panel,.job";
+var sels=".sec-head,.field-cell,.card,.step,.hstat,.contact-grid .panel,.job,.about-panel,.bridge-motif";
 $$(sels).forEach(function(el){el.classList.add("reveal");});
 /* gentle stagger among siblings */
 $$(".grid3,.grid2,.steps,.fields-in,.hero-stats,.job-grid").forEach(function(parent){
@@ -1482,6 +1646,7 @@ if(en[0].isIntersecting)jobsSeen=true;
 /* ================= site text editor ================= */
 var TEXT_GROUPS=[
 ["grpNav",function(k){return k.indexOf("nav")===0||k==="brandSub"||k==="menuLabel";}],
+["grpAbout",function(k){return k.indexOf("ab")===0||k==="kickAbout";}],
 ["grpHero",function(k){return k.indexOf("hero")===0||k.indexOf("stat")===0||k.indexOf("kick")===0;}],
 ["grpFields",function(k){return /^f[1-4][td]$/.test(k);}],
 ["grpClients",function(k){return k.indexOf("cl")===0;}],
