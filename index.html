@@ -543,6 +543,15 @@ footer{background-color:var(--navy);color:#aebedd}
 .share-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .share-link{flex:1;min-width:220px;font-size:12px;word-break:break-all;background:#eef2fa;border-radius:8px;padding:8px 10px}
 @media(max-width:640px){.share-grid,.share-docs{grid-template-columns:1fr}.share-head{padding:22px}.share-body{padding:20px}}
+
+.portal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:18px}
+.portal-card{background:#fff;border:1px solid #e3e9f4;border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.portal-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(10,25,70,.14)}
+.portal-card img{width:100%;height:220px;object-fit:cover;background:#16295c}
+.portal-card .pc-empty{height:220px;display:flex;align-items:center;justify-content:center;font-size:56px;background:#16295c;color:#fff}
+.portal-card .pc-body{padding:16px}
+.assign-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.assign-list label{display:flex;gap:8px;align-items:center;background:#f7f9fd;border:1px solid #e3e9f4;border-radius:10px;padding:10px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -844,6 +853,7 @@ footer{background-color:var(--navy);color:#aebedd}
     <div class="atabs">
       <button type="button" data-tab="candidates" class="on" data-i18n="adTabCand">候補者管理</button>
       <button type="button" data-tab="jobs" data-i18n="adTabJobs">求人管理</button>
+      <button type="button" data-tab="portals">🏢 企業ポータル</button>
       <button type="button" data-tab="messages" id="messagesTabBtn">メッセージ</button>
       <button type="button" data-tab="text" data-i18n="adTabText">サイト文章</button>
       <button type="button" data-tab="settings" data-i18n="adTabSettings">設定・バックアップ</button>
@@ -864,6 +874,21 @@ footer{background-color:var(--navy);color:#aebedd}
       <div id="candFormWrap"></div>
       <div class="cand-list" id="candList"></div>
       <div id="candEmpty" class="empty-box hidden" data-i18n="adCandEmpty">候補者はまだ登録されていません。「＋ 候補者を追加」から登録してください。</div>
+    </div>
+
+    <!-- Company portals tab -->
+    <div id="tab-portals" class="hidden">
+      <div class="panel" style="margin-bottom:16px">
+        <h2>企業ポータル（会社専用ページ）</h2>
+        <p class="note" style="margin:8px 0">会社ごとに専用URLを作成し、その会社に見せる候補者だけを選んで表示します。URLはメインサイトには表示されません。例： <b>#Recruiter_letsworkinjapan/（秘密キー）</b></p>
+        <div class="form-grid">
+          <div><label class="fl">会社名 *</label><input type="text" id="portalCompany" placeholder="例：Let's Work in Japan"></div>
+          <div><label class="fl">URL名（英数字・-・_）*</label><input type="text" id="portalSlug" placeholder="例：letsworkinjapan"></div>
+          <div><label class="fl">有効期限</label><select id="portalDays"><option value="30">30日間</option><option value="90" selected>90日間</option><option value="180">180日間</option><option value="0">期限なし</option></select></div>
+        </div>
+        <div class="form-acts"><button type="button" class="btn btn-gold btn-sm" id="portalCreateBtn">企業ポータルを作成</button></div>
+      </div>
+      <div id="portalList"></div>
     </div>
 
     <!-- Jobs tab -->
@@ -1545,6 +1570,11 @@ sbApi("/rest/v1/site_texts?select=key,ja,en,my",{auth:true})
 ]);
 candidates=res[0].map(candFromRow);
 try{candidateShares=await sbApi("/rest/v1/candidate_shares?select=*&order=created_at.desc",{auth:true});sharesReady=true;}catch(e2){candidateShares=[];sharesReady=false;}
+try{
+companyPortals=await sbApi("/rest/v1/company_portals?select=*&order=created_at.desc",{auth:true});
+portalLinks=await sbApi("/rest/v1/portal_candidates?select=*",{auth:true});
+portalsReady=true;
+}catch(e3){companyPortals=[];portalLinks=[];portalsReady=false;}
 jobs=res[1].map(jobFromRow);
 messages=res[2]||[];
 applyServerTexts(res[3]);
@@ -1580,6 +1610,7 @@ published:true,sample:true}
 ];}
 var candidates=[];
 var candidateShares=[];var sharesReady=false;
+var companyPortals=[];var portalLinks=[];var portalsReady=false;
 var jobs=[];
 var fallbackJobs=seedJobs();
 /* data lives in the shared backend now; local storage keeps only the
@@ -1706,7 +1737,7 @@ showLogin();
 $$(".atabs button[data-tab]").forEach(function(b){b.addEventListener("click",function(){
 $$(".atabs button[data-tab]").forEach(function(x){x.classList.toggle("on",x===b);});
 var name=b.getAttribute("data-tab");
-["candidates","jobs","messages","text","settings"].forEach(function(n){
+["candidates","jobs","portals","messages","text","settings"].forEach(function(n){
 var el=$("#tab-"+n);var show=n===name;el.classList.toggle("hidden",!show);
 if(show){el.classList.remove("tab-anim");void el.offsetWidth;el.classList.add("tab-anim");}
 });
@@ -1714,6 +1745,7 @@ if(name==="text")renderTextEditor();
 if(name==="messages")renderMessages();
 if(name==="candidates"){renderStats();renderCandidates();}
 if(name==="jobs")renderAdminJobs();
+if(name==="portals")renderPortals();
 });});
 
 /* ================= contact messages ================= */
@@ -2602,6 +2634,103 @@ var res=await fetch(SB_URL+"/functions/v1/candidate-share?token="+encodeURICompo
 var data=await res.json().catch(function(){return {};});
 if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
 var c=data.candidate;
+box.innerHTML=candidateProfileHtml(c);
+document.title=(c.name||"Candidate")+" | Apex Talent";
+}catch(e){
+var msg=e.message==="link_expired"?"このリンクは期限切れです。":e.message==="link_disabled"?"このリンクは現在停止されています。":"リンクが正しくありません。";
+box.innerHTML='<div class="share-card"><div class="share-body"><h2>'+esc(msg)+'</h2><p class="sub" style="margin-top:10px">Apex Talent へお問い合わせください。</p></div></div>';
+}
+}
+
+
+/* ================= company portals ================= */
+function portalUrl(portal){return location.origin+location.pathname+"#Recruiter_"+portal.slug+"/"+portal.token;}
+function renderPortals(){
+var box=$("#portalList");if(!box)return;
+if(!portalsReady){box.innerHTML='<div class="empty-box">⚠ 企業ポータル用テーブルが未設定です。Supabaseで candidate-share.sql を実行してください。</div>';return;}
+if(!companyPortals.length){box.innerHTML='<div class="empty-box">企業ポータルはまだありません。上のフォームから作成してください。</div>';return;}
+box.innerHTML=companyPortals.map(function(portal){
+var assigned=portalLinks.filter(function(l){return l.portal_id===portal.id;}).map(function(l){return l.candidate_id;});
+var exp=portal.expires_at?new Date(portal.expires_at).toLocaleDateString():"期限なし";
+var expired=portal.expires_at&&new Date(portal.expires_at)<new Date();
+return '<div class="panel" style="margin-bottom:16px">'
++'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">'+esc(portal.company_name)+'</h3>'
++'<span class="pill '+(portal.is_active&&!expired?"st-introduced":"st-new")+'">'+(expired?"期限切れ":portal.is_active?"有効":"停止中")+'</span>'
++'<span class="sub">期限: '+esc(exp)+' · 閲覧 '+esc(portal.view_count||0)+'回 · 表示候補者 '+assigned.length+'名</span></div>'
++'<div class="share-row"><span class="share-link">'+esc(portalUrl(portal))+'</span>'
++'<button type="button" class="btn btn-line btn-sm" data-pcopy="'+esc(portal.id)+'">URLをコピー</button>'
++'<button type="button" class="btn btn-line btn-sm" data-ptoggle="'+esc(portal.id)+'">'+(portal.is_active?"停止する":"有効にする")+'</button>'
++'<button type="button" class="btn danger btn-sm" data-pdel="'+esc(portal.id)+'">'+esc(t("adDelete"))+'</button></div>'
++'<p class="note" style="margin-top:14px"><b>この会社に見せる候補者</b>（チェックして保存）</p>'
++'<div class="assign-list">'+candidates.map(function(c){
+return '<label><input type="checkbox" data-assign="'+esc(portal.id)+'" value="'+esc(c.uid)+'"'+(assigned.indexOf(c.uid)>=0?" checked":"")+'>'
++'<span><b>'+esc(c.name)+'</b> <span class="sub">'+esc(c.id)+' · '+esc(fieldLabel(c.field))+'</span></span></label>';
+}).join("")+'</div>'
++(candidates.length?"":'<p class="sub">候補者がまだ登録されていません。</p>')
++'<div class="form-acts"><button type="button" class="btn btn-gold btn-sm" data-psave="'+esc(portal.id)+'">表示候補者を保存</button></div>'
++'</div>';
+}).join("");
+$$("#portalList [data-pcopy]").forEach(function(b){b.addEventListener("click",function(){
+var portal=companyPortals.filter(function(x){return x.id===b.getAttribute("data-pcopy");})[0];if(!portal)return;
+var url=portalUrl(portal);
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("URLをコピーしました");});
+else fallbackCopy(url),toast("URLをコピーしました");
+});});
+$$("#portalList [data-ptoggle]").forEach(function(b){b.addEventListener("click",async function(){
+var portal=companyPortals.filter(function(x){return x.id===b.getAttribute("data-ptoggle");})[0];if(!portal)return;
+b.disabled=true;
+try{
+var rows=await sbApi("/rest/v1/company_portals?id=eq."+encodeURIComponent(portal.id),
+{method:"PATCH",auth:true,prefer:"return=representation",body:{is_active:!portal.is_active}});
+companyPortals=companyPortals.map(function(x){return x.id===portal.id?rows[0]:x;});renderPortals();
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+$$("#portalList [data-pdel]").forEach(function(b){b.addEventListener("click",async function(){
+if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("adDelConfirm");return;}
+b.disabled=true;
+try{
+await sbApi("/rest/v1/company_portals?id=eq."+encodeURIComponent(b.getAttribute("data-pdel")),
+{method:"DELETE",auth:true,prefer:"return=minimal"});
+companyPortals=companyPortals.filter(function(x){return x.id!==b.getAttribute("data-pdel");});
+portalLinks=portalLinks.filter(function(l){return l.portal_id!==b.getAttribute("data-pdel");});
+renderPortals();toast(t("adDeleted"));
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+$$("#portalList [data-psave]").forEach(function(b){b.addEventListener("click",async function(){
+var pid=b.getAttribute("data-psave");b.disabled=true;
+var chosen=$$('#portalList [data-assign="'+pid+'"]:checked').map(function(x){return x.value;});
+try{
+await sbApi("/rest/v1/portal_candidates?portal_id=eq."+encodeURIComponent(pid),
+{method:"DELETE",auth:true,prefer:"return=minimal"});
+if(chosen.length)await sbApi("/rest/v1/portal_candidates",{method:"POST",auth:true,prefer:"return=minimal",
+body:chosen.map(function(cid){return {portal_id:pid,candidate_id:cid};})});
+portalLinks=portalLinks.filter(function(l){return l.portal_id!==pid;})
+.concat(chosen.map(function(cid){return {portal_id:pid,candidate_id:cid};}));
+renderPortals();toast("表示候補者を保存しました（"+chosen.length+"名）");
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+}
+document.addEventListener("click",async function(e){
+if(e.target&&e.target.id==="portalCreateBtn"){
+var company=$("#portalCompany").value.trim();
+var slug=$("#portalSlug").value.trim().toLowerCase().replace(/[^a-z0-9_-]+/g,"");
+var days=parseInt($("#portalDays").value,10);
+if(!company){$("#portalCompany").focus();return;}
+if(!slug){toast("URL名を英数字で入力してください");$("#portalSlug").focus();return;}
+if(!portalsReady){toast("先にSupabaseでSQLを実行してください");return;}
+e.target.disabled=true;
+try{
+var rows=await sbApi("/rest/v1/company_portals",{method:"POST",auth:true,prefer:"return=representation",body:{
+slug:slug,company_name:company,token:makeToken(),is_active:true,
+expires_at:days?new Date(Date.now()+days*86400000).toISOString():null}});
+companyPortals.unshift(rows[0]);
+$("#portalCompany").value="";$("#portalSlug").value="";
+renderPortals();toast("企業ポータルを作成しました");
+}catch(err){toast(t("adSaveFail")+" "+(/duplicate|unique/i.test(err.message)?"そのURL名は使用中です":err.message));}
+finally{e.target.disabled=false;}
+}
+});
+function candidateProfileHtml(c,backHtml){
 function item(label,val){return val?'<div class="share-item"><span>'+esc(label)+'</span><b>'+esc(val)+'</b></div>':"";}
 function doc(title,url,name){
 if(!url)return '<div class="share-doc"><h3>'+esc(title)+'</h3><p class="sub">未登録</p></div>';
@@ -2612,7 +2741,7 @@ return '<div class="share-doc"><h3>'+esc(title)+'</h3><p class="sub">'+esc(name|
 +'</div></div>';
 }
 var embed=videoEmbed(c.videoUrl);
-box.innerHTML='<div class="share-card">'
+return (backHtml||"")+'<div class="share-card">'
 +'<div class="share-head">'
 +(c.photoUrl?'<img class="share-photo" src="'+esc(c.photoUrl)+'" alt="">':'<div class="share-photo-empty">👤</div>')
 +'<div><span class="cid" style="color:#f0c95c">'+esc(c.code||"")+'</span>'
@@ -2638,12 +2767,60 @@ box.innerHTML='<div class="share-card">'
 +'</div>'
 +'<p class="note" style="margin-top:22px">このページは Apex Talent から共有された候補者プロフィールです。リンクの転送はお控えください。</p>'
 +'</div></div>';
-document.title=(c.name||"Candidate")+" | Apex Talent";
+}
+async function initPortalView(slug,token){
+document.body.classList.remove("admin-on");
+$("#publicView").classList.add("hidden");$("#adminView").classList.add("hidden");
+$("#shareView").classList.remove("hidden");
+var box=$("#shareContent");
+box.innerHTML='<div class="share-card"><div class="share-body"><p>読み込み中… / Loading…</p></div></div>';
+try{
+var res=await fetch(SB_URL+"/functions/v1/candidate-share?portal="+encodeURIComponent(slug)+"&token="+encodeURIComponent(token),
+{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+var data=await res.json().catch(function(){return {};});
+if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
+var list=data.candidates||[];
+function showList(){
+box.innerHTML='<div style="max-width:1060px;margin:0 auto">'
++'<div class="share-card" style="margin-bottom:20px"><div class="share-head"><div>'
++'<div style="color:#f0c95c;font-weight:800;letter-spacing:.14em">APEX TALENT</div>'
++'<h1>'+esc(data.portal.companyName)+' 様専用</h1>'
++'<div style="opacity:.92">ご紹介候補者一覧（'+list.length+'名）</div></div></div></div>'
++(list.length?'<div class="portal-grid">'+list.map(function(c,i){
+return '<div class="portal-card" data-pidx="'+i+'">'
++(c.photoUrl?'<img src="'+esc(c.photoUrl)+'" alt="">':'<div class="pc-empty">👤</div>')
++'<div class="pc-body"><span class="cid">'+esc(c.code||"")+'</span>'
++'<h3 style="margin:6px 0">'+esc(c.name||"")+(c.age!=null?' <span class="sub">('+c.age+'歳)</span>':"")+'</h3>'
++'<div class="sub">'+esc(fieldLabel(c.field))+(c.japanExperience?' · 日本経験 '+esc(c.japanExperience):"")+'</div>'
++(c.jlpt&&c.jlpt!=="-"?'<div class="sub">JLPT '+esc(c.jlpt)+'</div>':"")
++(c.currentAddress?'<div class="sub">📍 '+esc(c.currentAddress)+'</div>':"")
++'<div style="margin-top:10px"><span class="btn btn-navy btn-sm">プロフィールを見る</span></div>'
++'</div></div>';
+}).join("")+'</div>'
+:'<div class="share-card"><div class="share-body"><p>現在ご紹介できる候補者はいません。</p></div></div>')
++'<p class="note" style="margin-top:20px;text-align:center">このページは貴社専用です。リンクの転送はお控えください。</p></div>';
+document.title=data.portal.companyName+" 様専用 | Apex Talent";
+$$("#shareContent [data-pidx]").forEach(function(el){el.addEventListener("click",function(){
+var c=list[parseInt(el.getAttribute("data-pidx"),10)];
+box.innerHTML='<div style="max-width:860px;margin:0 auto">'
++'<p style="margin-bottom:14px"><button type="button" class="btn btn-line btn-sm" id="portalBack">← 候補者一覧に戻る</button></p>'
++candidateProfileHtml(c)+'</div>';
+window.scrollTo(0,0);
+$("#portalBack").addEventListener("click",function(){showList();window.scrollTo(0,0);});
+});});
+}
+showList();
 }catch(e){
 var msg=e.message==="link_expired"?"このリンクは期限切れです。":e.message==="link_disabled"?"このリンクは現在停止されています。":"リンクが正しくありません。";
 box.innerHTML='<div class="share-card"><div class="share-body"><h2>'+esc(msg)+'</h2><p class="sub" style="margin-top:10px">Apex Talent へお問い合わせください。</p></div></div>';
 }
 }
+function routeFromHash(){
+var m=/^#Recruiter_([a-z0-9_-]+)\/([a-f0-9]{16,})$/i.exec(location.hash||"");
+if(m){initPortalView(m[1].toLowerCase(),m[2]);return true;}
+return false;
+}
+window.addEventListener("hashchange",function(){routeFromHash();});
 
 /* init */
 $("#year").textContent=new Date().getFullYear();
@@ -2651,7 +2828,7 @@ applyLang();
 initAnimations();
 restoreSession();
 var shareToken=new URLSearchParams(location.search).get("share");
-if(shareToken)initShareView(shareToken);else loadPublicData();
+if(routeFromHash()){}else if(shareToken)initShareView(shareToken);else loadPublicData();
 </script>
 </body>
 </html>
