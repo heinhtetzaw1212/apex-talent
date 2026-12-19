@@ -522,6 +522,27 @@ footer{background-color:var(--navy);color:#aebedd}
   .hero-logo .logo-frame{background-color:var(--navy);background-image:none;forced-color-adjust:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}.mobile-nav a{opacity:1;transform:none}}
+
+/* candidate share */
+#shareView{min-height:100vh;background:#f4f6fb;padding:28px 16px 60px}
+.share-card{max-width:860px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(10,25,70,.14)}
+.share-head{background:linear-gradient(135deg,#0a1a44,#12306e);color:#fff;padding:30px;display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+.share-photo{width:150px;height:180px;object-fit:cover;border-radius:14px;border:3px solid rgba(240,201,92,.8);background:#223}
+.share-photo-empty{width:150px;height:180px;border-radius:14px;border:3px solid rgba(240,201,92,.8);display:flex;align-items:center;justify-content:center;font-size:52px;background:#16295c}
+.share-head h1{margin:4px 0;font-size:32px}
+.share-body{padding:26px 30px 34px}
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin:18px 0}
+.share-item{background:#f7f9fd;border:1px solid #e3e9f4;border-radius:12px;padding:12px 16px}
+.share-item span{display:block;font-size:12px;letter-spacing:.08em;color:#7a879e;font-weight:700}
+.share-item b{font-size:17px;color:#12224d;white-space:pre-wrap}
+.share-video{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin:18px 0}
+.share-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.share-docs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.share-doc{border:1px solid #e3e9f4;border-radius:14px;padding:18px}
+.share-panel{margin-top:12px;border:1px dashed #b9c6de;border-radius:12px;padding:14px;background:#fbfcfe}
+.share-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.share-link{flex:1;min-width:220px;font-size:12px;word-break:break-all;background:#eef2fa;border-radius:8px;padding:8px 10px}
+@media(max-width:640px){.share-grid,.share-docs{grid-template-columns:1fr}.share-head{padding:22px}.share-body{padding:20px}}
 </style>
 </head>
 <body>
@@ -784,6 +805,7 @@ footer{background-color:var(--navy);color:#aebedd}
 </div>
 
 <!-- ================= ADMIN ================= -->
+<div id="shareView" class="hidden"><div id="shareContent"></div></div>
 <div id="adminView">
   <div class="admin-bar">
     <div class="wrap hbar">
@@ -1244,7 +1266,7 @@ Object.assign(I18N.ja,{
  adLocalData:"この端末の旧データ：候補者 {c} 件・求人 {j} 件",
  ctEmailL:"メールアドレス（任意）",ctPhoneL:"電話番号（任意）",ctCopy:"メッセージをコピーする",
  ctSent:"メールアプリを開きました。そのまま送信してください。",ctSendFail:"送信できませんでした。内容は保持されています。コピーしてLINEやメールでお送りください。",
- ctRequired:"お名前とメッセージを入力してください。",
+ ctRequired:"お名前とメッセージを入力してください。",fJapanExp:"日本での経験",fCertificates:"取得資格",fVideo:"紹介動画URL（Google Drive）",fPhoto:"顔写真",fResume:"履歴書（PDF）",fWorkHist:"職務経歴書（PDF）",adShare:"共有リンク",
  jReqJa:"応募条件（日本語）",jReqEn:"応募条件（English）",jReqMy:"応募条件（မြန်မာ）",jobReq:"応募条件",
  txSaveFail:"保存に失敗しました。「保存する」で再試行してください。"
 });
@@ -1259,7 +1281,7 @@ Object.assign(I18N.en,{
  adLocalData:"Old data on this device: {c} candidates, {j} jobs",
  ctEmailL:"Email (optional)",ctPhoneL:"Phone (optional)",ctCopy:"Copy message",
  ctSent:"Your mail app is open — just press send.",ctSendFail:"Sending failed. Your text is kept — please copy it and send via LINE or email.",
- ctRequired:"Please enter your name and a message.",
+ ctRequired:"Please enter your name and a message.",fJapanExp:"Experience in Japan",fCertificates:"Acquired certificates",fVideo:"Introduction video URL (Google Drive)",fPhoto:"Photo",fResume:"履歴書 / Resume (PDF)",fWorkHist:"職務経歴書 / Work history (PDF)",adShare:"Share link",
  jReqJa:"Requirements (Japanese)",jReqEn:"Requirements (English)",jReqMy:"Requirements (မြန်မာ)",jobReq:"Requirements",
  txSaveFail:"Save failed. Press Save to retry."
 });
@@ -1404,7 +1426,7 @@ expYears:r.experience_years==null?"":String(r.experience_years),status:r.status|
 visa:r.visa_type||"",visaExpiry:r.visa_expiry||"",location:r.current_location||"",
 phone:r.phone||"",email:r.email||"",currentJob:r.current_job||"",
 start:r.earliest_start||"",salary:r.desired_salary||"",
-introduced:n.meta.introduced||"",cvNotes:n.meta.cvNotes||"",notes:n.text,
+introduced:n.meta.introduced||"",cvNotes:n.meta.cvNotes||"",notes:n.text,japanExp:n.meta.japanExp||"",certificates:n.meta.certificates||"",videoUrl:n.meta.videoUrl||"",photoPath:n.meta.photoPath||"",photoName:n.meta.photoName||"",resumePath:n.meta.resumePath||"",resumeName:n.meta.resumeName||"",workPath:n.meta.workPath||"",workName:n.meta.workName||"",
 cvPath:r.cv_path||"",cvName:r.cv_file_name||"",createdAt:r.created_at||""};
 }
 function candToRow(c){
@@ -1417,7 +1439,7 @@ experience_years:isNaN(exp)?null:exp,current_job:c.currentJob||null,
 earliest_start:/^\d{4}-\d{2}-\d{2}$/.test(c.start||"")?c.start:null,
 desired_salary:c.salary||null,status:c.status||"new",
 cv_path:c.cvPath||null,cv_file_name:c.cvName||null,
-notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",cvNotes:c.cvNotes||""}))||null,
+notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",cvNotes:c.cvNotes||"",japanExp:c.japanExp||"",certificates:c.certificates||"",videoUrl:c.videoUrl||"",photoPath:c.photoPath||"",photoName:c.photoName||"",resumePath:c.resumePath||"",resumeName:c.resumeName||"",workPath:c.workPath||"",workName:c.workName||""}))||null,
 updated_at:new Date().toISOString()};
 }
 function jobFromRow(r){
@@ -1522,6 +1544,7 @@ sbApi("/rest/v1/contact_messages?select=*&order=created_at.desc",{auth:true}),
 sbApi("/rest/v1/site_texts?select=key,ja,en,my",{auth:true})
 ]);
 candidates=res[0].map(candFromRow);
+try{candidateShares=await sbApi("/rest/v1/candidate_shares?select=*&order=created_at.desc",{auth:true});sharesReady=true;}catch(e2){candidateShares=[];sharesReady=false;}
 jobs=res[1].map(jobFromRow);
 messages=res[2]||[];
 applyServerTexts(res[3]);
@@ -1556,6 +1579,7 @@ descMy:"Plant ပိုက်လိုင်းဒီဇိုင်း၊ လ�
 published:true,sample:true}
 ];}
 var candidates=[];
+var candidateShares=[];var sharesReady=false;
 var jobs=[];
 var fallbackJobs=seedJobs();
 /* data lives in the shared backend now; local storage keeps only the
@@ -1802,12 +1826,15 @@ return '<div class="cand"><div style="min-width:0;flex:1">'
 :'<span class="sub">'+esc(t("adNoCv"))+(c.cvName?": "+esc(c.cvName):"")+'</span>')
 +(c.cvNotes?'<span class="sub">'+esc(c.cvNotes)+'</span>':'')
 +'</div></div>'
-+'<div class="acts"><button type="button" class="btn btn-line btn-sm" data-edit="'+esc(c.uid)+'">'+esc(t("adEdit"))+'</button>'
++'<div id="sharePanel-'+esc(c.uid)+'"></div></div>'
++'<div class="acts"><button type="button" class="btn btn-gold btn-sm" data-share="'+esc(c.uid)+'">🔗 '+esc(t("adShare"))+'</button>'
++'<button type="button" class="btn btn-line btn-sm" data-edit="'+esc(c.uid)+'">'+esc(t("adEdit"))+'</button>'
 +'<button type="button" class="btn danger btn-sm" data-del="'+esc(c.uid)+'">'+esc(t("adDelete"))+'</button></div></div>';
 }).join("");
 $$("#candList [data-edit]").forEach(function(b){b.addEventListener("click",function(){
 var c=candidates.filter(function(x){return x.uid===b.getAttribute("data-edit");})[0];if(c)openCandForm(c);
 });});
+$$("#candList [data-share]").forEach(function(b){b.addEventListener("click",function(){toggleSharePanel(b.getAttribute("data-share"));});});
 $$("#candList [data-cvview]").forEach(function(b){b.addEventListener("click",async function(){
 var c=candidates.filter(function(x){return x.uid===b.getAttribute("data-cvview");})[0];
 if(!c||!c.cvPath)return;
@@ -1860,9 +1887,9 @@ return '<select id="'+id+'">'+options.map(function(o){
 return '<option value="'+esc(o[0])+'"'+(o[0]===val?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>';
 }
 function labelize(scope){$$(scope+" .form-grid > div").forEach(function(d){var l=d.querySelector("label.fl");var f=d.querySelector("input,select,textarea");if(l&&f&&!f.getAttribute("aria-label"))f.setAttribute("aria-label",l.textContent.trim());});}
-var editingCand=null,pendingCv=null;
+var editingCand=null,pendingFiles={};
 function openCandForm(c){
-editingCand=c||null;pendingCv=null;
+editingCand=c||null;pendingFiles={};
 var v=c||{nationality:"Myanmar",jlpt:"N2",field:"sekou",status:"new",visa:"技術・人文知識・国際業務"};
 var html='<form class="panel" id="candForm" style="margin-bottom:18px">'
 +'<h2>'+esc(c?t("adEditCand"):t("adNewCand"))+(c?' <span class="cid" style="color:var(--gold);font-family:Archivo"> '+esc(c.id)+'</span>':'')+'</h2>'
@@ -1885,27 +1912,35 @@ var html='<form class="panel" id="candForm" style="margin-bottom:18px">'
 +fld(t("fStart"),inp("cf_start",/^\d{4}-\d{2}-\d{2}$/.test(v.start||"")?v.start:"","date"))
 +fld(t("fSalary"),inp("cf_salary",v.salary))
 +fld(t("fIntroduced"),inp("cf_introduced",v.introduced))
-+fld(t("fCv"),'<input type="file" id="cf_cvFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">'
-+'<p class="note" style="margin-top:4px">'+esc(t("adCvHint"))+'</p>'
-+'<div id="cf_cvCurrent" style="margin-top:6px"></div>',"span2")
++fld(t("fJapanExp"),inp("cf_japanExp",v.japanExp,"text","例：2年6ヶ月"))
++fld(t("fVideo"),inp("cf_videoUrl",v.videoUrl,"url","https://drive.google.com/file/d/..."))
++fld(t("fCertificates"),'<textarea id="cf_certificates" placeholder="例：JLPT N2、玉掛け技能講習、第二種電気工事士">'+esc(v.certificates||"")+'</textarea>',"span2")
++fld(t("fPhoto"),'<input type="file" id="cf_photoFile" accept="image/*"><div id="cf_photoCurrent" style="margin-top:6px"></div>')
++fld(t("fResume"),'<input type="file" id="cf_resumeFile" accept=".pdf,.doc,.docx"><div id="cf_resumeCurrent" style="margin-top:6px"></div>')
++fld(t("fWorkHist"),'<input type="file" id="cf_workFile" accept=".pdf,.doc,.docx"><div id="cf_workCurrent" style="margin-top:6px"></div>')
 +fld(t("fCvNotes"),inp("cf_cvNotes",v.cvNotes))
 +fld(t("fNotes"),'<textarea id="cf_notes">'+esc(v.notes||"")+'</textarea>',"span3")
 +'</div><div class="form-acts"><button type="submit" class="btn btn-gold btn-sm">'+esc(t("adSave"))+'</button>'
 +'<button type="button" class="btn btn-line btn-sm" id="cf_cancel">'+esc(t("adCancel"))+'</button></div></form>';
 $("#candFormWrap").innerHTML=html;labelize("#candForm");
-function showCv(){
-var box=$("#cf_cvCurrent");
-var name=pendingCv&&pendingCv.name?pendingCv.name:(pendingCv&&pendingCv.removed?"":(editingCand&&editingCand.cvName));
-var has=(pendingCv&&pendingCv.file)||(!pendingCv&&editingCand&&editingCand.cvPath);
-box.innerHTML=name?'<span class="cv-chip">📄 '+esc(name)+'</span> '+(has?'<button type="button" class="btn danger btn-sm" id="cf_cvRemove">'+esc(t("adCvRemove"))+'</button>':''):'';
-var rm=$("#cf_cvRemove");
-if(rm)rm.addEventListener("click",function(){pendingCv={removed:true};showCv();});
+var FILE_KINDS={photo:{path:"photoPath",name:"photoName"},resume:{path:"resumePath",name:"resumeName"},work:{path:"workPath",name:"workName"}};
+function showFile(kind){
+var box=$("#cf_"+kind+"Current");if(!box)return;
+var pend=pendingFiles[kind];
+var name=pend&&pend.name?pend.name:(pend&&pend.removed?"":(editingCand&&editingCand[FILE_KINDS[kind].name]));
+if(kind==="resume"&&!name&&editingCand)name=editingCand.cvName;
+var has=(pend&&pend.file)||(!pend&&editingCand&&(editingCand[FILE_KINDS[kind].path]||(kind==="resume"&&editingCand.cvPath)));
+box.innerHTML=name?'<span class="cv-chip">📄 '+esc(name)+'</span> '+(has?'<button type="button" class="btn danger btn-sm" id="cf_'+kind+'Remove">'+esc(t("adCvRemove"))+'</button>':''):'';
+var rm=$("#cf_"+kind+"Remove");
+if(rm)rm.addEventListener("click",function(){pendingFiles[kind]={removed:true};showFile(kind);});
 }
-showCv();
-$("#cf_cvFile").addEventListener("change",function(e){
+["photo","resume","work"].forEach(function(kind){
+showFile(kind);
+$("#cf_"+kind+"File").addEventListener("change",function(e){
 var file=e.target.files[0];if(!file)return;
 if(file.size>10*1024*1024){toast(t("adCvTooBig"));e.target.value="";return;}
-pendingCv={name:file.name,file:file};showCv();
+pendingFiles[kind]={name:file.name,file:file};showFile(kind);
+});
 });
 $("#cf_cancel").addEventListener("click",function(){$("#candFormWrap").innerHTML="";editingCand=null;});
 $("#candForm").addEventListener("submit",async function(e){
@@ -1921,7 +1956,7 @@ rec.location=$("#cf_location").value.trim();rec.phone=$("#cf_phone").value.trim(
 rec.email=$("#cf_email").value.trim();rec.currentJob=$("#cf_currentJob").value.trim();
 rec.start=$("#cf_start").value.trim();rec.salary=$("#cf_salary").value.trim();
 rec.introduced=$("#cf_introduced").value.trim();rec.cvNotes=$("#cf_cvNotes").value.trim();
-rec.notes=$("#cf_notes").value.trim();
+rec.notes=$("#cf_notes").value.trim();rec.japanExp=$("#cf_japanExp").value.trim();rec.certificates=$("#cf_certificates").value.trim();rec.videoUrl=$("#cf_videoUrl").value.trim();
 var wasNew=!editingCand;
 try{
 if(editingCand){
@@ -1949,31 +1984,37 @@ var idx=-1;
 candidates.forEach(function(c,i){if(c.uid===rec.uid)idx=i;});
 if(idx>=0)candidates[idx]=rec;else candidates.unshift(rec);
 editingCand=rec;
-if(pendingCv&&pendingCv.file){
-var safeName=pendingCv.name.replace(/[^A-Za-z0-9._-]+/g,"_");
-var path="candidates/"+rec.id+"/"+Date.now()+"-"+safeName;
+for(var kind in FILE_KINDS){
+var pend=pendingFiles[kind];if(!pend)continue;
+var pk=FILE_KINDS[kind].path,nk=FILE_KINDS[kind].name;
+if(pend.file){
+var safeName=pend.name.replace(/[^A-Za-z0-9._-]+/g,"_");
+var path="candidates/"+rec.id+"/"+kind+"-"+Date.now()+"-"+safeName;
 await sbApi("/storage/v1/object/candidate-cvs/"+encodePath(path),
-{method:"POST",auth:true,rawBody:true,body:pendingCv.file,
-headers:{"Content-Type":pendingCv.file.type||"application/octet-stream","x-upsert":"true"}});
-var oldPath=rec.cvPath;
+{method:"POST",auth:true,rawBody:true,body:pend.file,
+headers:{"Content-Type":pend.file.type||"application/octet-stream","x-upsert":"true"}});
+var oldPath=rec[pk]||(kind==="resume"?rec.cvPath:"");
+rec[pk]=path;rec[nk]=pend.name;
+if(kind==="resume"){rec.cvPath=path;rec.cvName=pend.name;}
 var patched=await sbApi("/rest/v1/candidates?id=eq."+encodeURIComponent(rec.uid),
-{method:"PATCH",auth:true,prefer:"return=representation",
-body:{cv_path:path,cv_file_name:pendingCv.name,updated_at:new Date().toISOString()}});
+{method:"PATCH",auth:true,prefer:"return=representation",body:candToRow(rec)});
 rec=candFromRow(patched[0]);editingCand=rec;
 candidates.forEach(function(c,i){if(c.uid===rec.uid)candidates[i]=rec;});
 if(oldPath&&oldPath!==path){try{await sbApi("/storage/v1/object/candidate-cvs",
 {method:"DELETE",auth:true,body:{prefixes:[oldPath]}});}catch(ex2){}}
-}else if(pendingCv&&pendingCv.removed&&rec.cvPath){
-var rmPath=rec.cvPath;
+}else if(pend.removed&&(rec[pk]||(kind==="resume"&&rec.cvPath))){
+var rmPath=rec[pk]||rec.cvPath;
+rec[pk]="";rec[nk]="";
+if(kind==="resume"){rec.cvPath="";rec.cvName="";}
 var cleared=await sbApi("/rest/v1/candidates?id=eq."+encodeURIComponent(rec.uid),
-{method:"PATCH",auth:true,prefer:"return=representation",
-body:{cv_path:null,cv_file_name:null,updated_at:new Date().toISOString()}});
+{method:"PATCH",auth:true,prefer:"return=representation",body:candToRow(rec)});
 rec=candFromRow(cleared[0]);editingCand=rec;
 candidates.forEach(function(c,i){if(c.uid===rec.uid)candidates[i]=rec;});
 try{await sbApi("/storage/v1/object/candidate-cvs",
 {method:"DELETE",auth:true,body:{prefixes:[rmPath]}});}catch(ex3){}
 }
-pendingCv=null;
+}
+pendingFiles={};
 $("#candFormWrap").innerHTML="";editingCand=null;
 renderStats();renderCandidates();toast(t("adSaved")+" · "+rec.id);
 }catch(err){
@@ -2472,12 +2513,145 @@ e.target.value="";
 reader.readAsText(file);
 });
 
+
+/* ================= candidate share links ================= */
+function shareUrl(token){return location.origin+location.pathname+"?share="+encodeURIComponent(token);}
+function makeToken(){
+var a=new Uint8Array(24);crypto.getRandomValues(a);
+return Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+}
+function toggleSharePanel(uid){
+var box=document.getElementById("sharePanel-"+uid);if(!box)return;
+if(box.innerHTML){box.innerHTML="";return;}
+renderSharePanel(uid);
+}
+function renderSharePanel(uid){
+var box=document.getElementById("sharePanel-"+uid);if(!box)return;
+if(!sharesReady){box.innerHTML='<div class="share-panel">⚠ 共有リンク用テーブルが未設定です。Supabaseで candidate-share.sql を実行してください。</div>';return;}
+var mine=candidateShares.filter(function(sh){return sh.candidate_id===uid;});
+var html='<div class="share-panel"><b>🔗 企業向け共有リンク</b>'
++'<p class="note" style="margin:6px 0">リンクを知っている企業だけが、この候補者のプロフィール・履歴書・職務経歴書・紹介動画を見られます。会社ごとにリンクを作り、いつでも停止できます。</p>'
++'<div class="share-row"><input type="text" id="shCompany-'+uid+'" placeholder="会社名（例：○○建設）" style="flex:1;min-width:160px">'
++'<select id="shDays-'+uid+'"><option value="7">7日間</option><option value="30" selected>30日間</option><option value="90">90日間</option><option value="0">期限なし</option></select>'
++'<button type="button" class="btn btn-gold btn-sm" id="shCreate-'+uid+'">リンクを作成</button></div>';
+mine.forEach(function(sh){
+var exp=sh.expires_at?new Date(sh.expires_at).toLocaleDateString():"期限なし";
+var expired=sh.expires_at&&new Date(sh.expires_at)<new Date();
+html+='<div class="share-row"><span class="pill '+(sh.is_active&&!expired?"st-introduced":"st-new")+'">'+(expired?"期限切れ":sh.is_active?"有効":"停止中")+'</span>'
++'<b>'+esc(sh.company_name||"（会社名なし）")+'</b><span class="sub">期限: '+esc(exp)+' · 閲覧 '+esc(sh.view_count||0)+'回</span></div>'
++'<div class="share-row"><span class="share-link">'+esc(shareUrl(sh.token))+'</span>'
++'<button type="button" class="btn btn-line btn-sm" data-shcopy="'+esc(sh.token)+'">コピー</button>'
++'<button type="button" class="btn btn-line btn-sm" data-shtoggle="'+esc(sh.id)+'">'+(sh.is_active?"停止する":"有効にする")+'</button>'
++'<button type="button" class="btn danger btn-sm" data-shdel="'+esc(sh.id)+'">'+esc(t("adDelete"))+'</button></div>';
+});
+html+='</div>';
+box.innerHTML=html;
+$("#shCreate-"+uid).addEventListener("click",async function(){
+var days=parseInt($("#shDays-"+uid).value,10);
+var btn=this;btn.disabled=true;
+try{
+var rows=await sbApi("/rest/v1/candidate_shares",{method:"POST",auth:true,prefer:"return=representation",body:{
+candidate_id:uid,token:makeToken(),company_name:$("#shCompany-"+uid).value.trim()||null,
+is_active:true,expires_at:days?new Date(Date.now()+days*86400000).toISOString():null}});
+candidateShares.unshift(rows[0]);renderSharePanel(uid);toast("共有リンクを作成しました");
+}catch(e){btn.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});
+$$("#sharePanel-"+uid+" [data-shcopy]").forEach(function(b){b.addEventListener("click",function(){
+var url=shareUrl(b.getAttribute("data-shcopy"));
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){toast("リンクをコピーしました");});
+else fallbackCopy(url),toast("リンクをコピーしました");
+});});
+$$("#sharePanel-"+uid+" [data-shtoggle]").forEach(function(b){b.addEventListener("click",async function(){
+var sh=candidateShares.filter(function(x){return x.id===b.getAttribute("data-shtoggle");})[0];if(!sh)return;
+b.disabled=true;
+try{
+var rows=await sbApi("/rest/v1/candidate_shares?id=eq."+encodeURIComponent(sh.id),
+{method:"PATCH",auth:true,prefer:"return=representation",body:{is_active:!sh.is_active}});
+candidateShares=candidateShares.map(function(x){return x.id===sh.id?rows[0]:x;});
+renderSharePanel(uid);
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+$$("#sharePanel-"+uid+" [data-shdel]").forEach(function(b){b.addEventListener("click",async function(){
+if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("adDelConfirm");return;}
+b.disabled=true;
+try{
+await sbApi("/rest/v1/candidate_shares?id=eq."+encodeURIComponent(b.getAttribute("data-shdel")),
+{method:"DELETE",auth:true,prefer:"return=minimal"});
+candidateShares=candidateShares.filter(function(x){return x.id!==b.getAttribute("data-shdel");});
+renderSharePanel(uid);toast(t("adDeleted"));
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
+});});
+}
+function videoEmbed(url){
+if(!url)return "";
+var m=/drive\.google\.com\/file\/d\/([\w-]+)/.exec(url)||/[?&]id=([\w-]+)/.exec(url);
+if(m&&/drive\.google\.com/.test(url))return "https://drive.google.com/file/d/"+m[1]+"/preview";
+var y=/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)/.exec(url);
+if(y)return "https://www.youtube.com/embed/"+y[1];
+return "";
+}
+async function initShareView(token){
+document.body.classList.remove("admin-on");
+$("#publicView").classList.add("hidden");$("#adminView").classList.add("hidden");
+$("#shareView").classList.remove("hidden");
+var box=$("#shareContent");
+box.innerHTML='<div class="share-card"><div class="share-body"><p>読み込み中… / Loading…</p></div></div>';
+try{
+var res=await fetch(SB_URL+"/functions/v1/candidate-share?token="+encodeURIComponent(token),
+{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+var data=await res.json().catch(function(){return {};});
+if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
+var c=data.candidate;
+function item(label,val){return val?'<div class="share-item"><span>'+esc(label)+'</span><b>'+esc(val)+'</b></div>':"";}
+function doc(title,url,name){
+if(!url)return '<div class="share-doc"><h3>'+esc(title)+'</h3><p class="sub">未登録</p></div>';
+return '<div class="share-doc"><h3>'+esc(title)+'</h3><p class="sub">'+esc(name||"")+'</p>'
++'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
++'<a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="'+esc(url)+'">開いて読む</a>'
++'<a class="btn btn-gold btn-sm" href="'+esc(url+(url.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(name||"document.pdf"))+'">ダウンロード</a>'
++'</div></div>';
+}
+var embed=videoEmbed(c.videoUrl);
+box.innerHTML='<div class="share-card">'
++'<div class="share-head">'
++(c.photoUrl?'<img class="share-photo" src="'+esc(c.photoUrl)+'" alt="">':'<div class="share-photo-empty">👤</div>')
++'<div><span class="cid" style="color:#f0c95c">'+esc(c.code||"")+'</span>'
++'<h1>'+esc(c.name||"")+'</h1>'
++(c.katakana?'<div>'+esc(c.katakana)+'</div>':"")
++'<div style="margin-top:8px;opacity:.9">Apex Talent 候補者プロフィール</div></div></div>'
++'<div class="share-body"><div class="share-grid">'
++item("年齢 / Age",c.age!=null?c.age+"歳":"")
++item("分野 / Field",fieldLabel(c.field))
++item("日本での経験 / Experience in Japan",c.japanExperience||(c.experienceYears!=null?c.experienceYears+"年":""))
++item("現在の住所 / Current address",c.currentAddress)
++item("日本語 / JLPT",c.jlpt&&c.jlpt!=="-"?"JLPT "+c.jlpt:"")
++item("国籍 / Nationality",c.nationality)
++item("現在の仕事 / Current job",c.currentJob)
++item("入社可能時期 / Earliest start",c.earliestStart)
++'</div>'
++(c.certificates?'<h3>取得資格 / Acquired certificates</h3><div class="share-item"><b>'+esc(c.certificates)+'</b></div>':"")
++(embed?'<h3 style="margin-top:22px">紹介動画 / Introduction video</h3><div class="share-video"><iframe src="'+esc(embed)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'
+:(c.videoUrl?'<p style="margin-top:18px"><a class="btn btn-navy btn-sm" target="_blank" rel="noopener" href="'+esc(c.videoUrl)+'">紹介動画を見る</a></p>':""))
++'<div class="share-docs">'
++doc("履歴書",c.resumeUrl,c.resumeName)
++doc("職務経歴書",c.workHistoryUrl,c.workHistoryName)
++'</div>'
++'<p class="note" style="margin-top:22px">このページは Apex Talent から共有された候補者プロフィールです。リンクの転送はお控えください。</p>'
++'</div></div>';
+document.title=(c.name||"Candidate")+" | Apex Talent";
+}catch(e){
+var msg=e.message==="link_expired"?"このリンクは期限切れです。":e.message==="link_disabled"?"このリンクは現在停止されています。":"リンクが正しくありません。";
+box.innerHTML='<div class="share-card"><div class="share-body"><h2>'+esc(msg)+'</h2><p class="sub" style="margin-top:10px">Apex Talent へお問い合わせください。</p></div></div>';
+}
+}
+
 /* init */
 $("#year").textContent=new Date().getFullYear();
 applyLang();
 initAnimations();
 restoreSession();
-loadPublicData();
+var shareToken=new URLSearchParams(location.search).get("share");
+if(shareToken)initShareView(shareToken);else loadPublicData();
 </script>
 </body>
 </html>
