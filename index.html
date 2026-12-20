@@ -1763,7 +1763,7 @@ grid.innerHTML=pub.map(function(j,ji){
 return '<article class="job reveal'+(jobsSeen?' in':'')+'" data-jobidx="'+ji+'"><div class="jtop"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
 +(j.sample?'<span class="tag sample">'+esc(t("jobSample"))+'</span>':'')
 +'<span class="tag navy">'+esc(j.type||"")+'</span>'
-+'<button type="button" class="job-share" data-shareidx="'+ji+'" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></button></div>'
++'<button type="button" class="job-share" data-shareidx="'+ji+'" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/><path d="M10.5 14.5c.8-3.6 3.4-6 7.5-6.8V4l5 5.2-5 5.3v-3.7c-3 .2-5.6 1.4-7.5 3.7z" fill="currentColor" stroke="none"/></svg></button></div>'
 +'<h3>'+esc(jobTitle(j))+'</h3>'
 +'<div class="meta">'
 +(j.loc?'<span>📍 '+esc(t("jobLoc"))+': '+esc(j.loc)+'</span>':'')
@@ -1796,7 +1796,7 @@ plant:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=80&
 mep:"https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1400&q=80&auto=format&fit=crop",
 design:"https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1400&q=80&auto=format&fit=crop",
 other:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1400&q=80&auto=format&fit=crop"};
-function shareJob(j){if(!j)return;var url=location.origin+location.pathname+"?job="+encodeURIComponent(j.id||"");var data={title:jobTitle(j)+" | Apex Talent",text:jobTitle(j)+(j.salary?"\n"+j.salary:"")+"\nApex Talent",url:url};
+function shareJob(j){if(!j)return;var url=location.origin+location.pathname.replace(/index\.html$/,"")+"share/"+encodeURIComponent(j.id||"")+".html";var data={url:url};
 if(navigator.share){navigator.share(data).catch(function(){});}
 else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){toast(lang==="en"?"Link copied":lang==="my"?"လင့်ခ် ကူးယူပြီးပါပြီ":"リンクをコピーしました");});}
 else{prompt("Copy link",url);}}
@@ -1820,7 +1820,7 @@ back.innerHTML='<div class="job-modal" role="dialog" aria-modal="true">'
 +(jobDesc(j)?'<h4>'+(lang==="en"?"Job description":lang==="my"?"အလုပ်အကြောင်း":"仕事内容")+'</h4><p>'+esc(jobDesc(j))+'</p>':"")
 +(jobReq(j)?'<h4>'+esc(t("jobReq"))+'</h4><p>'+esc(jobReq(j))+'</p>':"")
 +'<div style="margin-top:28px;display:flex;gap:10px;align-items:center"><button type="button" class="btn btn-gold" id="jobModalApply">'+esc(t("jobApply"))+'</button>'
-+'<button type="button" class="job-share" id="jobModalShare" aria-label="Share" style="margin-left:0;width:42px;height:42px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></button></div>'
++'<button type="button" class="job-share" id="jobModalShare" aria-label="Share" style="margin-left:0;width:42px;height:42px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/><path d="M10.5 14.5c.8-3.6 3.4-6 7.5-6.8V4l5 5.2-5 5.3v-3.7c-3 .2-5.6 1.4-7.5 3.7z" fill="currentColor" stroke="none"/></svg></button></div>'
 +'</div></div>';
 document.body.appendChild(back);
 document.body.style.overflow="hidden";
