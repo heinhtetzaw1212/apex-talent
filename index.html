@@ -569,6 +569,7 @@ footer{background-color:var(--navy);color:#aebedd}
 .ios-row-main{flex:1;min-width:0}
 .ios-row-name{font-size:17px;font-weight:600;letter-spacing:-.01em}
 .ios-row-meta{font-size:14px;color:#6e6e73;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag-badge{display:inline-block;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700;margin-right:6px}.flag-applied{background:#e8f0fe;color:#1a56db}.flag-interviewing{background:#fef3c7;color:#92400e}.flag-offer{background:#ede9fe;color:#6d28d9}.flag-hired{background:#dcfce7;color:#166534}.flag-rejected{background:#f3f4f6;color:#6b7280}
 .ios-chip{display:inline-block;background:#f5f5f7;border:1px solid #e8e8ed;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;color:#424245;margin-right:6px}
 .ios-chev{color:#c7c7cc;font-size:20px;font-weight:600;flex:none}
 .ios-foot{font-size:13px;color:#86868b;text-align:center;margin-top:26px}
@@ -1555,7 +1556,7 @@ expYears:r.experience_years==null?"":String(r.experience_years),status:r.status|
 visa:r.visa_type||"",visaExpiry:r.visa_expiry||"",location:r.current_location||"",
 phone:r.phone||"",email:r.email||"",currentJob:r.current_job||"",
 start:r.earliest_start||"",salary:r.desired_salary||"",
-introduced:n.meta.introduced||"",cvNotes:n.meta.cvNotes||"",notes:n.text,japanExp:n.meta.japanExp||"",certificates:n.meta.certificates||"",videoUrl:n.meta.videoUrl||"",videoPath:n.meta.videoPath||"",videoName:n.meta.videoName||"",photoPath:n.meta.photoPath||"",photoName:n.meta.photoName||"",resumePath:n.meta.resumePath||"",resumeName:n.meta.resumeName||"",workPath:n.meta.workPath||"",workName:n.meta.workName||"",
+introduced:n.meta.introduced||"",flag:n.meta.flag||"",flagCompany:n.meta.flagCompany||"",cvNotes:n.meta.cvNotes||"",notes:n.text,japanExp:n.meta.japanExp||"",certificates:n.meta.certificates||"",videoUrl:n.meta.videoUrl||"",videoPath:n.meta.videoPath||"",videoName:n.meta.videoName||"",photoPath:n.meta.photoPath||"",photoName:n.meta.photoName||"",resumePath:n.meta.resumePath||"",resumeName:n.meta.resumeName||"",workPath:n.meta.workPath||"",workName:n.meta.workName||"",
 cvPath:r.cv_path||"",cvName:r.cv_file_name||"",createdAt:r.created_at||""};
 }
 function candToRow(c){
@@ -1568,7 +1569,7 @@ experience_years:isNaN(exp)?null:exp,current_job:c.currentJob||null,
 earliest_start:/^\d{4}-\d{2}-\d{2}$/.test(c.start||"")?c.start:null,
 desired_salary:c.salary||null,status:c.status||"new",
 cv_path:c.cvPath||null,cv_file_name:c.cvName||null,
-notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",cvNotes:c.cvNotes||"",japanExp:c.japanExp||"",certificates:c.certificates||"",videoUrl:c.videoUrl||"",videoPath:c.videoPath||"",videoName:c.videoName||"",photoPath:c.photoPath||"",photoName:c.photoName||"",resumePath:c.resumePath||"",resumeName:c.resumeName||"",workPath:c.workPath||"",workName:c.workName||""}))||null,
+notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",flag:c.flag||"",flagCompany:c.flagCompany||"",cvNotes:c.cvNotes||"",japanExp:c.japanExp||"",certificates:c.certificates||"",videoUrl:c.videoUrl||"",videoPath:c.videoPath||"",videoName:c.videoName||"",photoPath:c.photoPath||"",photoName:c.photoName||"",resumePath:c.resumePath||"",resumeName:c.resumeName||"",workPath:c.workPath||"",workName:c.workName||""}))||null,
 updated_at:new Date().toISOString()};
 }
 function jobFromRow(r){
@@ -2100,6 +2101,8 @@ var html='<form class="panel" id="candForm" style="margin-bottom:18px">'
 +fld(t("fStart"),inp("cf_start",/^\d{4}-\d{2}-\d{2}$/.test(v.start||"")?v.start:"","date"))
 +fld(t("fSalary"),inp("cf_salary",v.salary))
 +fld(t("fIntroduced"),inp("cf_introduced",v.introduced))
++fld("フラグ（企業向け表示）",sel("cf_flag",[["","なし"],["applied","応募中"],["interviewing","面接中"],["offer","内定"],["hired","採用決定"],["rejected","見送り"]],v.flag||""))
++fld("フラグの企業名",inp("cf_flagCompany",v.flagCompany||""))
 +fld(t("fJapanExp"),inp("cf_japanExp",v.japanExp,"text","例：2年6ヶ月"))
 +fld(t("fVideo"),inp("cf_videoUrl",v.videoUrl,"url","https://drive.google.com/file/d/..."))
 +fld(t("fCertificates"),'<textarea id="cf_certificates" placeholder="例：JLPT N2、玉掛け技能講習、第二種電気工事士">'+esc(v.certificates||"")+'</textarea>',"span2")
@@ -2144,7 +2147,7 @@ rec.visa=$("#cf_visa").value.trim();rec.visaExpiry=$("#cf_visaExpiry").value;
 rec.location=$("#cf_location").value.trim();rec.phone=$("#cf_phone").value.trim();
 rec.email=$("#cf_email").value.trim();rec.currentJob=$("#cf_currentJob").value.trim();
 rec.start=$("#cf_start").value.trim();rec.salary=$("#cf_salary").value.trim();
-rec.introduced=$("#cf_introduced").value.trim();rec.cvNotes=$("#cf_cvNotes").value.trim();
+rec.introduced=$("#cf_introduced").value.trim();rec.flag=$("#cf_flag").value;rec.flagCompany=$("#cf_flagCompany").value.trim();rec.cvNotes=$("#cf_cvNotes").value.trim();
 rec.notes=$("#cf_notes").value.trim();rec.japanExp=$("#cf_japanExp").value.trim();rec.certificates=$("#cf_certificates").value.trim();rec.videoUrl=$("#cf_videoUrl").value.trim();
 var wasNew=!editingCand;
 try{
@@ -2803,6 +2806,7 @@ box.innerHTML='<div class="share-card"><div class="share-body"><h2>'+esc(msg)+'<
 
 /* ================= company portals ================= */
 function portalUrl(portal){return location.origin+location.pathname+"#Recruiter_"+portal.slug+"/"+portal.token;}
+function flagBadge(c){if(!c.flag)return "";var L={applied:"応募中",interviewing:"面接中",offer:"内定",hired:"採用決定",rejected:"見送り"};return '<span class="flag-badge flag-'+esc(c.flag)+'">'+esc(L[c.flag]||c.flag)+(c.flagCompany?"："+esc(c.flagCompany):"")+"</span>";}
 function renderPortals(){
 var box=$("#portalList");if(!box)return;
 if(!portalsReady){box.innerHTML='<div class="empty-box">⚠ 企業ポータル用テーブルが未設定です。Supabaseで candidate-share.sql を実行してください。</div>';return;}
@@ -2899,7 +2903,7 @@ return '<div class="cv-doc"><h4>'+esc(title)+'</h4><p>'+esc(name||"")+'</p>'
 var embed=c.videoFileUrl?"":videoEmbed(c.videoUrl);
 return (backHtml||"")+'<div class="cv-sheet">'
 +'<div class="cv-top"><div><div class="cv-doc-title">候補者プロフィール</div>'
-+'<div class="cv-code">Apex Talent · '+esc(c.code||"")+'</div></div>'
++'<div class="cv-code">Apex Talent · '+esc(c.code||"")+'</div>'+(flagBadge(c)?'<div style="margin-top:8px">'+flagBadge(c)+'</div>':'')+'</div>'
 +(c.photoUrl?'<img class="cv-photo" src="'+esc(c.photoUrl)+'" alt="">':'<div class="cv-photo-empty">写真なし</div>')
 +'</div>'
 +'<div class="cv-name">'+esc(c.name||"")+'</div>'
@@ -2949,7 +2953,7 @@ return '<div class="ios-row" data-pidx="'+i+'">'
 +'<div class="ios-row-main"><div class="ios-row-name">'+esc(c.name||"")+(c.age!=null?' <span style="color:#6e6e73;font-weight:500">('+c.age+'歳)</span>':"")+'</div>'
 +'<div class="ios-row-meta">'+esc(fieldLabel(c.field))+(c.japanExperience?' · 日本経験 '+esc(c.japanExperience):"")+(c.currentAddress?' · '+esc(c.currentAddress):"")+'</div>'
 +'<div style="margin-top:7px">'+(c.jlpt&&c.jlpt!=="-"?'<span class="ios-chip">JLPT '+esc(c.jlpt)+'</span>':"")
-+'<span class="ios-chip">'+esc(c.code||"")+'</span></div></div>'
++'<span class="ios-chip">'+esc(c.code||"")+'</span>'+flagBadge(c)+'</div></div>'
 +'<div class="ios-chev">›</div></div>';
 }).join("")+'</div>'
 :'<div class="ios-group"><div class="ios-row" style="cursor:default"><div class="ios-row-main"><div class="ios-row-name">現在ご紹介できる候補者はいません</div></div></div></div>')
