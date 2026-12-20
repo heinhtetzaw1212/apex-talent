@@ -1498,7 +1498,7 @@ expYears:r.experience_years==null?"":String(r.experience_years),status:r.status|
 visa:r.visa_type||"",visaExpiry:r.visa_expiry||"",location:r.current_location||"",
 phone:r.phone||"",email:r.email||"",currentJob:r.current_job||"",
 start:r.earliest_start||"",salary:r.desired_salary||"",
-introduced:n.meta.introduced||"",cvNotes:n.meta.cvNotes||"",notes:n.text,japanExp:n.meta.japanExp||"",certificates:n.meta.certificates||"",videoUrl:n.meta.videoUrl||"",photoPath:n.meta.photoPath||"",photoName:n.meta.photoName||"",resumePath:n.meta.resumePath||"",resumeName:n.meta.resumeName||"",workPath:n.meta.workPath||"",workName:n.meta.workName||"",
+introduced:n.meta.introduced||"",cvNotes:n.meta.cvNotes||"",notes:n.text,japanExp:n.meta.japanExp||"",certificates:n.meta.certificates||"",videoUrl:n.meta.videoUrl||"",videoPath:n.meta.videoPath||"",videoName:n.meta.videoName||"",photoPath:n.meta.photoPath||"",photoName:n.meta.photoName||"",resumePath:n.meta.resumePath||"",resumeName:n.meta.resumeName||"",workPath:n.meta.workPath||"",workName:n.meta.workName||"",
 cvPath:r.cv_path||"",cvName:r.cv_file_name||"",createdAt:r.created_at||""};
 }
 function candToRow(c){
@@ -1511,7 +1511,7 @@ experience_years:isNaN(exp)?null:exp,current_job:c.currentJob||null,
 earliest_start:/^\d{4}-\d{2}-\d{2}$/.test(c.start||"")?c.start:null,
 desired_salary:c.salary||null,status:c.status||"new",
 cv_path:c.cvPath||null,cv_file_name:c.cvName||null,
-notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",cvNotes:c.cvNotes||"",japanExp:c.japanExp||"",certificates:c.certificates||"",videoUrl:c.videoUrl||"",photoPath:c.photoPath||"",photoName:c.photoName||"",resumePath:c.resumePath||"",resumeName:c.resumeName||"",workPath:c.workPath||"",workName:c.workName||""}))||null,
+notes:((c.notes||"")+metaSuffix({introduced:c.introduced||"",cvNotes:c.cvNotes||"",japanExp:c.japanExp||"",certificates:c.certificates||"",videoUrl:c.videoUrl||"",videoPath:c.videoPath||"",videoName:c.videoName||"",photoPath:c.photoPath||"",photoName:c.photoName||"",resumePath:c.resumePath||"",resumeName:c.resumeName||"",workPath:c.workPath||"",workName:c.workName||""}))||null,
 updated_at:new Date().toISOString()};
 }
 function jobFromRow(r){
@@ -1997,12 +1997,13 @@ var html='<form class="panel" id="candForm" style="margin-bottom:18px">'
 +fld(t("fPhoto"),'<input type="file" id="cf_photoFile" accept="image/*"><div id="cf_photoCurrent" style="margin-top:6px"></div>')
 +fld(t("fResume"),'<input type="file" id="cf_resumeFile" accept=".pdf,.doc,.docx"><div id="cf_resumeCurrent" style="margin-top:6px"></div>')
 +fld(t("fWorkHist"),'<input type="file" id="cf_workFile" accept=".pdf,.doc,.docx"><div id="cf_workCurrent" style="margin-top:6px"></div>')
++fld("紹介動画ファイル（MP4・50MBまで）",'<input type="file" id="cf_videoFile" accept="video/mp4,video/quicktime,video/webm"><div id="cf_videoCurrent" style="margin-top:6px"></div>')
 +fld(t("fCvNotes"),inp("cf_cvNotes",v.cvNotes))
 +fld(t("fNotes"),'<textarea id="cf_notes">'+esc(v.notes||"")+'</textarea>',"span3")
 +'</div><div class="form-acts"><button type="submit" class="btn btn-gold btn-sm">'+esc(t("adSave"))+'</button>'
 +'<button type="button" class="btn btn-line btn-sm" id="cf_cancel">'+esc(t("adCancel"))+'</button></div></form>';
 $("#candFormWrap").innerHTML=html;labelize("#candForm");
-var FILE_KINDS={photo:{path:"photoPath",name:"photoName"},resume:{path:"resumePath",name:"resumeName"},work:{path:"workPath",name:"workName"}};
+var FILE_KINDS={photo:{path:"photoPath",name:"photoName"},resume:{path:"resumePath",name:"resumeName"},work:{path:"workPath",name:"workName"},video:{path:"videoPath",name:"videoName"}};
 function showFile(kind){
 var box=$("#cf_"+kind+"Current");if(!box)return;
 var pend=pendingFiles[kind];
@@ -2013,11 +2014,11 @@ box.innerHTML=name?'<span class="cv-chip">📄 '+esc(name)+'</span> '+(has?'<but
 var rm=$("#cf_"+kind+"Remove");
 if(rm)rm.addEventListener("click",function(){pendingFiles[kind]={removed:true};showFile(kind);});
 }
-["photo","resume","work"].forEach(function(kind){
+["photo","resume","work","video"].forEach(function(kind){
 showFile(kind);
 $("#cf_"+kind+"File").addEventListener("change",function(e){
 var file=e.target.files[0];if(!file)return;
-if(file.size>10*1024*1024){toast(t("adCvTooBig"));e.target.value="";return;}
+var limit=kind==="video"?50*1024*1024:10*1024*1024;if(file.size>limit){toast(kind==="video"?"動画は50MBまでです。短くするか圧縮してください。":t("adCvTooBig"));e.target.value="";return;}
 pendingFiles[kind]={name:file.name,file:file};showFile(kind);
 });
 });
@@ -2785,7 +2786,7 @@ return '<div class="cv-doc"><h4>'+esc(title)+'</h4><p>'+esc(name||"")+'</p>'
 +'<div class="acts"><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(url)+'">開いて読む</a>'
 +'<a class="cv-btn cv-btn-line" href="'+esc(url+(url.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(name||"document.pdf"))+'">ダウンロード</a></div></div>';
 }
-var embed=videoEmbed(c.videoUrl);
+var embed=c.videoFileUrl?"":videoEmbed(c.videoUrl);
 return (backHtml||"")+'<div class="cv-sheet">'
 +'<div class="cv-top"><div><div class="cv-doc-title">候補者プロフィール</div>'
 +'<div class="cv-code">Apex Talent · '+esc(c.code||"")+'</div></div>'
@@ -2804,8 +2805,9 @@ return (backHtml||"")+'<div class="cv-sheet">'
 +row("入社可能時期",c.earliestStart)
 +'</table>'
 +(c.certificates?'<div class="cv-sec">取得資格</div><div class="cv-cert">'+esc(c.certificates)+'</div>':"")
-+(embed?'<div class="cv-sec">紹介動画</div><div class="cv-video"><iframe src="'+esc(embed)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'
-:(c.videoUrl?'<div class="cv-sec">紹介動画</div><p><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(c.videoUrl)+'">動画を見る</a></p>':""))
++(c.videoFileUrl?'<div class="cv-sec">紹介動画</div><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000" src="'+esc(c.videoFileUrl)+'"></video>'
+:(embed?'<div class="cv-sec">紹介動画</div><div class="cv-video"><iframe src="'+esc(embed)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'
+:(c.videoUrl?'<div class="cv-sec">紹介動画</div><p><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(c.videoUrl)+'">動画を見る</a></p>':"")))
 +'<div class="cv-sec">添付書類</div><div class="cv-docs">'
 +doc("履歴書",c.resumeUrl,c.resumeName)
 +doc("職務経歴書",c.workHistoryUrl,c.workHistoryName)
