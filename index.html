@@ -599,6 +599,26 @@ footer{background-color:var(--navy);color:#aebedd}
 .cv-foot{margin-top:40px;padding-top:16px;border-top:1px solid #e8e8ed;font-size:12.5px;color:#86868b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:640px){.cv-sheet{padding:34px 22px 44px}.cv-table th{width:120px}.cv-docs{grid-template-columns:1fr}.ios-title{font-size:32px}.cv-name{font-size:26px}}
 @media print{#shareView{background:#fff;padding:0}.ios-back{display:none}.cv-sheet{box-shadow:none;max-width:none}}
+
+.job{cursor:pointer}
+.job-modal-back{position:fixed;inset:0;background:rgba(8,15,40,.55);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .28s ease}
+.job-modal-back.on{opacity:1}
+.job-modal{background:#fff;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;transform:translateY(60px) scale(.98);transition:transform .34s cubic-bezier(.22,1,.36,1);box-shadow:0 -12px 50px rgba(0,0,0,.3)}
+.job-modal-back.on .job-modal{transform:translateY(0) scale(1)}
+@media(min-width:700px){.job-modal-back{align-items:center;padding:28px}.job-modal{border-radius:24px}}
+.job-modal-photo{position:relative;height:260px;background:#16295c}
+.job-modal-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.job-modal-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(8,15,40,.72))}
+.job-modal-head{position:absolute;left:28px;right:70px;bottom:20px;z-index:2;color:#fff}
+.job-modal-head h3{margin:8px 0 0;font-size:28px;line-height:1.25}
+.job-modal-close{position:absolute;top:16px;right:16px;z-index:3;width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.92);font-size:17px;font-weight:700;cursor:pointer;color:#1d1d1f}
+.job-modal-body{padding:26px 28px 32px}
+.job-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.job-meta-cell{background:#f5f5f7;border-radius:14px;padding:14px 16px}
+.job-meta-cell span{display:block;font-size:12.5px;color:#6e6e73;font-weight:600;margin-bottom:4px}
+.job-meta-cell b{font-size:15.5px}
+.job-modal-body h4{font-size:17px;margin:24px 0 10px}
+.job-modal-body p{line-height:1.85;color:#333;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -1519,7 +1539,7 @@ var meta={};var reqJa=r.requirements_ja||"";
 try{var parsed=JSON.parse(reqJa);if(parsed&&parsed.v===1){meta=parsed;reqJa=parsed.req||"";}}catch(e){}
 return {id:r.id,titleJa:r.title_ja||"",titleEn:r.title_en||"",titleMy:r.title_my||"",
 field:r.field||"other",loc:r.location||"",salary:r.salary||"",
-type:meta.type||"",jlpt:meta.jlpt||"",exp:meta.exp||"",
+type:meta.type||"",jlpt:meta.jlpt||"",exp:meta.exp||"",photo:meta.photo||"",
 desc:r.description_ja||"",descEn:r.description_en||"",descMy:r.description_my||"",
 reqJa:reqJa,reqEn:r.requirements_en||"",reqMy:r.requirements_my||"",
 published:!!r.is_published,sample:!!r.is_sample,createdAt:r.created_at||""};
@@ -1528,7 +1548,7 @@ function jobToRow(j){
 return {title_ja:j.titleJa||null,title_en:j.titleEn||null,title_my:j.titleMy||null,
 field:j.field||null,location:j.loc||null,salary:j.salary||null,
 description_ja:j.desc||null,description_en:j.descEn||null,description_my:j.descMy||null,
-requirements_ja:JSON.stringify({v:1,type:j.type||"",jlpt:j.jlpt||"",exp:j.exp||"",req:j.reqJa||""}),
+requirements_ja:JSON.stringify({v:1,type:j.type||"",jlpt:j.jlpt||"",exp:j.exp||"",photo:j.photo||"",req:j.reqJa||""}),
 requirements_en:j.reqEn||null,requirements_my:j.reqMy||null,
 is_sample:!!j.sample,is_published:!!j.published,updated_at:new Date().toISOString()};
 }
@@ -1690,8 +1710,8 @@ var grid=$("#jobGrid");if(!grid)return;
 var pub=jobs.filter(function(j){return j.published;});
 if(!pub.length)pub=fallbackJobs;
 $("#jobEmpty").classList.toggle("hidden",pub.length>0);
-grid.innerHTML=pub.map(function(j){
-return '<article class="job reveal'+(jobsSeen?' in':'')+'"><div class="jtop"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
+grid.innerHTML=pub.map(function(j,ji){
+return '<article class="job reveal'+(jobsSeen?' in':'')+'" data-jobidx="'+ji+'"><div class="jtop"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
 +(j.sample?'<span class="tag sample">'+esc(t("jobSample"))+'</span>':'')
 +'<span class="tag navy">'+esc(j.type||"")+'</span></div>'
 +'<h3>'+esc(jobTitle(j))+'</h3>'
@@ -1705,14 +1725,66 @@ return '<article class="job reveal'+(jobsSeen?' in':'')+'"><div class="jtop"><sp
 +'<button type="button" class="btn btn-navy btn-sm apply-btn" data-title="'+esc(jobTitle(j))+'">'+esc(t("jobApply"))+'</button></article>';
 }).join("");
 if(typeof observeReveals==="function")observeReveals();
-$$(".apply-btn").forEach(function(b){b.addEventListener("click",function(){
+$$(".apply-btn").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();
 $("#ctType").value="candidate";
 var title=b.getAttribute("data-title");
 if(!$("#ctMsg").value.trim())$("#ctMsg").value=title+"\n";
 document.getElementById("contact").scrollIntoView({behavior:"smooth"});
 setTimeout(function(){$("#ctName").focus();},600);
 });});
+$$("#jobGrid .job").forEach(function(card){card.addEventListener("click",function(){
+openJobDetail(pub[parseInt(card.getAttribute("data-jobidx"),10)]);
+});});
 }
+var JOB_PHOTOS={
+sekou:"https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1400&q=80&auto=format&fit=crop",
+cad:"https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1400&q=80&auto=format&fit=crop",
+plant:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=80&auto=format&fit=crop",
+mep:"https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1400&q=80&auto=format&fit=crop",
+design:"https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1400&q=80&auto=format&fit=crop",
+other:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1400&q=80&auto=format&fit=crop"};
+function openJobDetail(j){
+if(!j)return;
+closeJobDetail(true);
+var photo=j.photo||JOB_PHOTOS[j.field]||JOB_PHOTOS.other;
+function cell(label,val){return val?'<div class="job-meta-cell"><span>'+esc(label)+'</span><b>'+esc(val)+'</b></div>':"";}
+var back=document.createElement("div");back.className="job-modal-back";back.id="jobModalBack";
+back.innerHTML='<div class="job-modal" role="dialog" aria-modal="true">'
++'<div class="job-modal-photo"><img src="'+esc(photo)+'" alt="">'
++'<button type="button" class="job-modal-close" aria-label="Close">✕</button>'
++'<div class="job-modal-head"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
++(j.sample?' <span class="tag sample">'+esc(t("jobSample"))+'</span>':"")
++'<h3>'+esc(jobTitle(j))+'</h3></div></div>'
++'<div class="job-modal-body"><div class="job-meta-grid">'
++cell(t("jobLoc"),j.loc)+cell(t("jobSalary"),j.salary)
++cell(t("jobJlpt"),j.jlpt?"JLPT "+j.jlpt:"")+cell(t("jobExp"),j.exp)
++cell("雇用形態 / Type",j.type)
++'</div>'
++(jobDesc(j)?'<h4>'+(lang==="en"?"Job description":lang==="my"?"အလုပ်အကြောင်း":"仕事内容")+'</h4><p>'+esc(jobDesc(j))+'</p>':"")
++(jobReq(j)?'<h4>'+esc(t("jobReq"))+'</h4><p>'+esc(jobReq(j))+'</p>':"")
++'<div style="margin-top:28px"><button type="button" class="btn btn-gold" id="jobModalApply">'+esc(t("jobApply"))+'</button></div>'
++'</div></div>';
+document.body.appendChild(back);
+document.body.style.overflow="hidden";
+requestAnimationFrame(function(){requestAnimationFrame(function(){back.classList.add("on");});});
+back.addEventListener("click",function(e){if(e.target===back)closeJobDetail();});
+back.querySelector(".job-modal-close").addEventListener("click",function(){closeJobDetail();});
+back.querySelector("#jobModalApply").addEventListener("click",function(){
+closeJobDetail();
+$("#ctType").value="candidate";
+if(!$("#ctMsg").value.trim())$("#ctMsg").value=jobTitle(j)+"\n";
+document.getElementById("contact").scrollIntoView({behavior:"smooth"});
+setTimeout(function(){$("#ctName").focus();},600);
+});
+}
+function closeJobDetail(immediate){
+var back=$("#jobModalBack");if(!back)return;
+document.body.style.overflow="";
+if(immediate){back.remove();return;}
+back.classList.remove("on");
+setTimeout(function(){back.remove();},300);
+}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeJobDetail();});
 
 /* contact: arrange inputs into an email ready to send */
 var CONTACT_EMAIL="heinhtet.archi@gmail.com";
@@ -2165,6 +2237,7 @@ $("#jobFormWrap").innerHTML='<form class="panel" id="jobForm" style="margin-bott
 +fld(t("jType"),inp("jf_type",v.type))
 +fld(t("jJlpt"),sel("jf_jlpt",JLPTS.map(function(x){return[x,"JLPT "+x];}),v.jlpt))
 +fld(t("jExp"),inp("jf_exp",v.exp))
++fld("写真URL（Photo URL）",inp("jf_photo",v.photo,"url","https://..."),"span2")
 +fld(t("jDesc"),'<textarea id="jf_desc">'+esc(v.desc||"")+'</textarea>',"span3")
 +fld(t("jDescEn"),'<textarea id="jf_descEn">'+esc(v.descEn||"")+'</textarea>',"span3")
 +fld(t("jDescMy"),'<textarea id="jf_descMy">'+esc(v.descMy||"")+'</textarea>',"span3")
@@ -2184,7 +2257,7 @@ var saveBtn=e.target.querySelector('button[type="submit"]');saveBtn.disabled=tru
 var rec=editingJob?Object.assign({},editingJob):{id:null};
 rec.titleJa=title;rec.titleEn=$("#jf_titleEn").value.trim();rec.titleMy=$("#jf_titleMy").value.trim();
 rec.field=$("#jf_field").value;rec.loc=$("#jf_loc").value.trim();rec.salary=$("#jf_salary").value.trim();
-rec.type=$("#jf_type").value.trim();rec.jlpt=$("#jf_jlpt").value;rec.exp=$("#jf_exp").value.trim();
+rec.type=$("#jf_type").value.trim();rec.jlpt=$("#jf_jlpt").value;rec.exp=$("#jf_exp").value.trim();rec.photo=$("#jf_photo").value.trim();
 rec.desc=$("#jf_desc").value.trim();rec.descEn=$("#jf_descEn").value.trim();rec.descMy=$("#jf_descMy").value.trim();
 rec.reqJa=$("#jf_reqJa").value.trim();rec.reqEn=$("#jf_reqEn").value.trim();rec.reqMy=$("#jf_reqMy").value.trim();
 rec.published=$("#jf_published").checked;rec.sample=$("#jf_sample").checked;
