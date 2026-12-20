@@ -651,6 +651,7 @@ footer{background-color:var(--navy);color:#aebedd}
   .field-cell h3{font-size:14.5px;margin:10px 0 5px;line-height:1.35}
   .field-cell p{font-size:11.5px;line-height:1.6}
 }
+.job-share{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:#fff;color:var(--navy);cursor:pointer;transition:all .2s}.job-share:hover{background:rgba(201,164,92,.15);transform:translateY(-1px)}.job-share svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -1761,7 +1762,8 @@ $("#jobEmpty").classList.toggle("hidden",pub.length>0);
 grid.innerHTML=pub.map(function(j,ji){
 return '<article class="job reveal'+(jobsSeen?' in':'')+'" data-jobidx="'+ji+'"><div class="jtop"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
 +(j.sample?'<span class="tag sample">'+esc(t("jobSample"))+'</span>':'')
-+'<span class="tag navy">'+esc(j.type||"")+'</span></div>'
++'<span class="tag navy">'+esc(j.type||"")+'</span>'
++'<button type="button" class="job-share" data-shareidx="'+ji+'" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></button></div>'
 +'<h3>'+esc(jobTitle(j))+'</h3>'
 +'<div class="meta">'
 +(j.loc?'<span>📍 '+esc(t("jobLoc"))+': '+esc(j.loc)+'</span>':'')
@@ -1783,6 +1785,9 @@ setTimeout(function(){$("#ctName").focus();},600);
 $$("#jobGrid .job").forEach(function(card){card.addEventListener("click",function(){
 openJobDetail(pub[parseInt(card.getAttribute("data-jobidx"),10)]);
 });});
+$$(".job-share").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();shareJob(pub[parseInt(b.getAttribute("data-shareidx"),10)]);});});
+var _jq=new URLSearchParams(location.search).get("job");
+if(_jq&&!window._jobDeepDone){window._jobDeepDone=true;var _jj=pub.filter(function(x){return x.id===_jq;})[0]||pub[0];if(_jj)setTimeout(function(){openJobDetail(_jj);},700);}
 }
 var JOB_PHOTOS={
 sekou:"https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1400&q=80&auto=format&fit=crop",
@@ -1791,6 +1796,10 @@ plant:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=80&
 mep:"https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=1400&q=80&auto=format&fit=crop",
 design:"https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1400&q=80&auto=format&fit=crop",
 other:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1400&q=80&auto=format&fit=crop"};
+function shareJob(j){if(!j)return;var url=location.origin+location.pathname+"?job="+encodeURIComponent(j.id||"");var data={title:jobTitle(j)+" | Apex Talent",text:jobTitle(j)+(j.salary?"\n"+j.salary:"")+"\nApex Talent",url:url};
+if(navigator.share){navigator.share(data).catch(function(){});}
+else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){toast(lang==="en"?"Link copied":lang==="my"?"လင့်ခ် ကူးယူပြီးပါပြီ":"リンクをコピーしました");});}
+else{prompt("Copy link",url);}}
 function openJobDetail(j){
 if(!j)return;
 closeJobDetail(true);
@@ -1810,13 +1819,15 @@ back.innerHTML='<div class="job-modal" role="dialog" aria-modal="true">'
 +'</div>'
 +(jobDesc(j)?'<h4>'+(lang==="en"?"Job description":lang==="my"?"အလုပ်အကြောင်း":"仕事内容")+'</h4><p>'+esc(jobDesc(j))+'</p>':"")
 +(jobReq(j)?'<h4>'+esc(t("jobReq"))+'</h4><p>'+esc(jobReq(j))+'</p>':"")
-+'<div style="margin-top:28px"><button type="button" class="btn btn-gold" id="jobModalApply">'+esc(t("jobApply"))+'</button></div>'
++'<div style="margin-top:28px;display:flex;gap:10px;align-items:center"><button type="button" class="btn btn-gold" id="jobModalApply">'+esc(t("jobApply"))+'</button>'
++'<button type="button" class="job-share" id="jobModalShare" aria-label="Share" style="margin-left:0;width:42px;height:42px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></button></div>'
 +'</div></div>';
 document.body.appendChild(back);
 document.body.style.overflow="hidden";
 requestAnimationFrame(function(){requestAnimationFrame(function(){back.classList.add("on");});});
 back.addEventListener("click",function(e){if(e.target===back)closeJobDetail();});
 back.querySelector(".job-modal-close").addEventListener("click",function(){closeJobDetail();});
+back.querySelector("#jobModalShare").addEventListener("click",function(){shareJob(j);});
 back.querySelector("#jobModalApply").addEventListener("click",function(){
 closeJobDetail();
 $("#ctType").value="candidate";
