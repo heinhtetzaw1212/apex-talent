@@ -634,6 +634,12 @@ footer{background-color:var(--navy);color:#aebedd}
 @keyframes subtleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes goldFlow{0%{background-position:-200% center}100%{background-position:200% center}}
 @keyframes splashProgress{0%{transform:translateX(-100%);opacity:0}50%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+
+.powered-by{display:flex;flex-direction:column;align-items:center;gap:8px;margin:34px 0 6px;padding-top:28px;border-top:1px solid rgba(255,255,255,.12);text-align:center}
+.powered-by span{font-size:10px;font-weight:600;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.powered-by a{display:inline-block;transition:transform .25s ease,opacity .25s ease}
+.powered-by a:hover{transform:translateY(-2px);opacity:.9}
+.powered-by img{width:210px;max-width:70vw;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -896,6 +902,12 @@ setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()
         <a href="#jobs" data-i18n="navJobs">求人情報</a>
         <a href="#contact" data-i18n="navContact">お問い合わせ</a>
       </nav>
+    </div>
+    <div class="powered-by">
+      <span>Powered by</span>
+      <a href="https://takumivertex-technology.com" target="_blank" rel="noopener" aria-label="Takumi Vertex Technology">
+        <img src="takumi-vertex-logo.png" alt="Takumi Vertex Technology">
+      </a>
     </div>
     <div class="copy">
       <span>© <span id="year"></span> Apex Talent</span>
