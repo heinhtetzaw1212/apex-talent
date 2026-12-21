@@ -702,6 +702,9 @@ nav.mainnav{display:none!important}
 .cv-video{padding-top:0;aspect-ratio:9/16;max-width:340px;margin:0 auto}
 .cv-video-wrap:not(.cv-video){max-width:420px;margin:0 auto}
 .cv-video-wrap video{width:auto;max-width:100%;max-height:72vh;margin:0 auto}
+
+.cv-video-loading{opacity:0;pointer-events:none}
+.cv-video-wrap.show-loading .cv-video-loading{opacity:1}
 </style>
 </head>
 <body>
@@ -2979,6 +2982,7 @@ return '<div class="cv-doc"><h4>'+esc(title)+'</h4><p>'+esc(name||"")+'</p>'
 +'<div class="acts"><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(url)+'">開いて読む</a>'
 +'<a class="cv-btn cv-btn-line" href="'+esc(url+(url.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(name||"document.pdf"))+'">ダウンロード</a></div></div>';
 }
+function apexFirstPlay(v){if(v.dataset.apexPlayed)return;v.dataset.apexPlayed="1";v.pause();var w=v.parentNode;w.classList.add("show-loading");setTimeout(function(){w.classList.remove("show-loading");v.play();},500);}
 function driveDownload(u){var m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/);return m?"https://drive.google.com/uc?export=download&id="+m[1]:"";}
 var embed=c.videoFileUrl?"":videoEmbed(c.videoUrl);
 return (backHtml||"")+'<div class="cv-sheet">'
@@ -2999,7 +3003,7 @@ return (backHtml||"")+'<div class="cv-sheet">'
 +row("入社可能時期",c.earliestStart)
 +'</table>'
 +(c.certificates?'<div class="cv-sec">取得資格</div><div class="cv-cert">'+esc(c.certificates)+'</div>':"")
-+(c.videoFileUrl?'<div class="cv-sec">紹介動画</div><div class="cv-video-wrap"><div class="cv-video-loading"><img src="Apex-Talent-logo.png" alt=""><div class="vl-text">Apex Talent Viewer is loading</div><div class="vl-bar"><i></i></div></div><video controls playsinline preload="auto" onloadeddata="this.parentNode.classList.add(&#39;ready&#39;)" oncanplay="this.parentNode.classList.add(&#39;ready&#39;)" onplaying="this.parentNode.classList.add(&#39;ready&#39;)" style="width:100%;background:#000" src="'+esc(c.videoFileUrl)+'"></video></div><p style="margin-top:10px"><a class="cv-btn cv-btn-line" href="'+esc(c.videoFileUrl+(c.videoFileUrl.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent((c.code||"candidate")+"-intro-video.mp4"))+'">動画をダウンロード</a></p>'
++(c.videoFileUrl?'<div class="cv-sec">紹介動画</div><div class="cv-video-wrap"><div class="cv-video-loading"><img src="Apex-Talent-logo.png" alt=""><div class="vl-text">Apex Talent Viewer is loading</div><div class="vl-bar"><i></i></div></div><video controls playsinline preload="auto" onplay="apexFirstPlay(this)" style="width:100%;background:#000" src="'+esc(c.videoFileUrl)+'"></video></div><p style="margin-top:10px"><a class="cv-btn cv-btn-line" href="'+esc(c.videoFileUrl+(c.videoFileUrl.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent((c.code||"candidate")+"-intro-video.mp4"))+'">動画をダウンロード</a></p>'
 :(embed?'<div class="cv-sec">紹介動画</div><div class="cv-video cv-video-wrap"><div class="cv-video-loading"><img src="Apex-Talent-logo.png" alt=""><div class="vl-text">Apex Talent Viewer is loading</div><div class="vl-bar"><i></i></div></div><iframe onload="this.parentNode.classList.add(&#39;ready&#39;)" src="'+esc(embed)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'+(driveDownload(c.videoUrl)?'<p style="margin-top:10px"><a class="cv-btn cv-btn-line" target="_blank" rel="noopener" href="'+esc(driveDownload(c.videoUrl))+'">動画をダウンロード</a></p>':"")
 :(c.videoUrl?'<div class="cv-sec">紹介動画</div><p><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(c.videoUrl)+'">動画を見る</a></p>':"")))
 +'<div class="cv-sec">添付書類</div><div class="cv-docs">'
