@@ -651,6 +651,19 @@ footer{background-color:var(--navy);color:#aebedd}
 }
 .job-share{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:#fff;color:var(--navy);cursor:pointer;transition:all .2s}.job-share:hover{background:rgba(201,164,92,.15);transform:translateY(-1px)}.job-share svg{width:16px;height:16px}
 .portal-brand{display:flex;align-items:center;gap:11px;margin-bottom:22px}.portal-logo{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#16294d,#0b1b36);box-shadow:0 6px 16px rgba(11,27,54,.22),inset 0 0 0 1px rgba(201,164,92,.45)}.portal-logo img{width:30px;height:30px;object-fit:contain}.portal-brand-text{font-size:14px;font-weight:800;letter-spacing:.22em;color:#0b1b36;line-height:1.25}.portal-brand-text small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.34em;color:#a07c2c}
+
+@media (max-width:1024px){
+  .mobile-nav{transform:translateY(-14px) scale(.985);transform-origin:top center;clip-path:inset(0 0 100% 0 round 0 0 22px 22px);border-radius:0 0 22px 22px;transition:opacity .38s cubic-bezier(.22,.8,.3,1),transform .45s cubic-bezier(.22,.8,.3,1),clip-path .45s cubic-bezier(.22,.8,.3,1),visibility .45s}
+  .mobile-nav.open{transform:none;clip-path:inset(0 0 0 0 round 0 0 22px 22px)}
+  .mobile-nav a{opacity:0;transform:translateY(14px);filter:blur(4px);transition:opacity .45s cubic-bezier(.22,.8,.3,1),transform .5s cubic-bezier(.22,.8,.3,1),filter .45s,color .2s,background .2s;border-radius:10px}
+  .mobile-nav.open a{opacity:1;transform:none;filter:none}
+  .mobile-nav a:active{background:rgba(201,164,92,.12)}
+  .mobile-nav a.active{background:rgba(201,164,92,.10)}
+  .menu-btn span{transition:transform .35s cubic-bezier(.22,.8,.3,1),opacity .25s}
+  .menu-btn.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-btn.open span:nth-child(2){opacity:0;transform:scaleX(.4)}
+  .menu-btn.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+}
 </style>
 </head>
 <body>
