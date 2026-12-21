@@ -687,6 +687,17 @@ nav.mainnav{display:none!important}
 .job-actions .job-share{margin-left:0;width:46px;height:46px;flex:none;align-self:stretch;border-radius:12px}
 .job-actions .job-share svg{width:20px;height:20px}
 .job{display:flex;flex-direction:column}
+
+.cv-video-wrap{position:relative;border-radius:12px;overflow:hidden;background:#0a1730}
+.cv-video-wrap video{display:block;width:100%}
+.cv-video-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,#12244d 0%,#0a1730 70%);color:#e8c97a;transition:opacity .45s;z-index:2}
+.cv-video-loading img{width:74px;height:74px;object-fit:contain;animation:apexFloat 2.2s ease-in-out infinite;filter:drop-shadow(0 8px 22px rgba(212,175,55,.35))}
+.cv-video-loading .vl-text{font-family:Archivo,sans-serif;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.cv-video-loading .vl-bar{width:130px;height:3px;border-radius:3px;background:rgba(232,201,122,.22);overflow:hidden}
+.cv-video-loading .vl-bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,#e8c97a,transparent);animation:vlSlide 1.2s ease-in-out infinite}
+@keyframes vlSlide{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+@keyframes apexFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.cv-video-wrap.ready .cv-video-loading{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2964,6 +2975,7 @@ return '<div class="cv-doc"><h4>'+esc(title)+'</h4><p>'+esc(name||"")+'</p>'
 +'<div class="acts"><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(url)+'">開いて読む</a>'
 +'<a class="cv-btn cv-btn-line" href="'+esc(url+(url.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(name||"document.pdf"))+'">ダウンロード</a></div></div>';
 }
+function driveDownload(u){var m=String(u||"").match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{10,})/);return m?"https://drive.google.com/uc?export=download&id="+m[1]:"";}
 var embed=c.videoFileUrl?"":videoEmbed(c.videoUrl);
 return (backHtml||"")+'<div class="cv-sheet">'
 +'<div class="cv-top"><div><div class="cv-doc-title">候補者プロフィール</div>'
@@ -2983,8 +2995,8 @@ return (backHtml||"")+'<div class="cv-sheet">'
 +row("入社可能時期",c.earliestStart)
 +'</table>'
 +(c.certificates?'<div class="cv-sec">取得資格</div><div class="cv-cert">'+esc(c.certificates)+'</div>':"")
-+(c.videoFileUrl?'<div class="cv-sec">紹介動画</div><video controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000" src="'+esc(c.videoFileUrl)+'"></video>'
-:(embed?'<div class="cv-sec">紹介動画</div><div class="cv-video"><iframe src="'+esc(embed)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'
++(c.videoFileUrl?'<div class="cv-sec">紹介動画</div><div class="cv-video-wrap"><div class="cv-video-loading"><img src="Apex-Talent-logo.png" alt=""><div class="vl-text">Apex Talent Viewer is loading</div><div class="vl-bar"><i></i></div></div><video controls playsinline preload="metadata" oncanplay="this.parentNode.classList.add(&#39;ready&#39;)" onplaying="this.parentNode.classList.add(&#39;ready&#39;)" style="width:100%;background:#000" src="'+esc(c.videoFileUrl)+'"></video></div><p style="margin-top:10px"><a class="cv-btn cv-btn-line" href="'+esc(c.videoFileUrl+(c.videoFileUrl.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent((c.code||"candidate")+"-intro-video.mp4"))+'">動画をダウンロード</a></p>'
+:(embed?'<div class="cv-sec">紹介動画</div><div class="cv-video cv-video-wrap"><div class="cv-video-loading"><img src="Apex-Talent-logo.png" alt=""><div class="vl-text">Apex Talent Viewer is loading</div><div class="vl-bar"><i></i></div></div><iframe onload="this.parentNode.classList.add(&#39;ready&#39;)" src="'+esc(embed)+'" allow="autoplay; fullscreen" allowfullscreen></iframe></div>'+(driveDownload(c.videoUrl)?'<p style="margin-top:10px"><a class="cv-btn cv-btn-line" target="_blank" rel="noopener" href="'+esc(driveDownload(c.videoUrl))+'">動画をダウンロード</a></p>':"")
 :(c.videoUrl?'<div class="cv-sec">紹介動画</div><p><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(c.videoUrl)+'">動画を見る</a></p>':"")))
 +'<div class="cv-sec">添付書類</div><div class="cv-docs">'
 +doc("履歴書",c.resumeUrl,c.resumeName)
