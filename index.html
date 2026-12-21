@@ -1694,7 +1694,7 @@ var jobsP=sbApi("/rest/v1/jobs?select=*&is_published=eq.true&order=created_at.de
 var rows=await textsP;
 if(rows&&!unlocked){applyServerTexts(rows);applyLang();}
 var jobRows=await jobsP;
-if(jobRows&&jobRows.length&&!unlocked){jobs=jobRows.map(jobFromRow);renderJobs();}
+if(jobRows&&!unlocked){window._jobsLoaded=true;if(jobRows.length)jobs=jobRows.map(jobFromRow);renderJobs();}
 }
 function setBackendNote(state,extra){
 var el=$("#backendNote");if(!el)return;
@@ -1797,6 +1797,7 @@ function jobReq(j){return (lang==="en"&&j.reqEn)||(lang==="my"&&j.reqMy)||j.reqJ
 function renderJobs(){
 var grid=$("#jobGrid");if(!grid)return;
 var pub=jobs.filter(function(j){return j.published;});
+if(!pub.length&&!window._jobsLoaded){grid.innerHTML='<div class="job" style="text-align:center;color:#667085">⏳</div>';return;}
 if(!pub.length)pub=fallbackJobs;
 $("#jobEmpty").classList.toggle("hidden",pub.length>0);
 grid.innerHTML=pub.map(function(j,ji){
