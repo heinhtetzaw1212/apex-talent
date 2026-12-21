@@ -723,6 +723,24 @@ nav.mainnav{display:none!important}
 .ios-row{-webkit-tap-highlight-color:transparent}
 @media(hover:none){.ios-row:hover{background:#fff}}
 .ios-row:active{background:#f2f2f7}
+
+.portal-tabs{display:flex;background:#e9e9ee;border-radius:12px;padding:3px;margin:16px 0 4px}
+.portal-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:600;color:#6e6e73;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.portal-tabs button.on{background:#fff;color:#1d1d1f;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.portal-tabs .tab-badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px;line-height:18px;margin-left:5px;vertical-align:1px}
+.inv-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.inv-sum{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.inv-sum small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#6e6e73}
+.inv-sum b{display:block;font-size:22px;margin-top:4px;color:#0a1730}
+.inv-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.inv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.inv-no{font-size:13px;color:#6e6e73;font-weight:600}
+.inv-amt{font-size:24px;font-weight:800;color:#0a1730;margin:6px 0 2px}
+.inv-meta{font-size:13px;color:#6e6e73;line-height:1.7}
+.inv-pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.inv-unpaid{background:#fff3d6;color:#8a5a00}.inv-overdue{background:#fde3e0;color:#b3261e}.inv-paid{background:#dcf5e3;color:#137333}
+.inv-acts{display:flex;gap:8px;margin-top:12px}
+.inv-acts a{flex:1;text-align:center}
 </style>
 </head>
 <body>
@@ -1762,6 +1780,7 @@ companyPortals=await sbApi("/rest/v1/company_portals?select=*&order=created_at.d
 portalLinks=await sbApi("/rest/v1/portal_candidates?select=*",{auth:true});
 portalsReady=true;
 }catch(e3){companyPortals=[];portalLinks=[];portalsReady=false;}
+try{portalInvoices=await sbApi("/rest/v1/portal_invoices?select=*&order=created_at.desc",{auth:true});invoicesReady=true;}catch(e4){portalInvoices=[];invoicesReady=false;}
 jobs=res[1].map(jobFromRow);
 messages=res[2]||[];
 applyServerTexts(res[3]);
@@ -1797,7 +1816,7 @@ published:true,sample:true}
 ];}
 var candidates=[];
 var candidateShares=[];var sharesReady=false;
-var companyPortals=[];var portalLinks=[];var portalsReady=false;
+var companyPortals=[];var portalLinks=[];var portalsReady=false;var portalInvoices=[];var invoicesReady=false;
 var jobs=[];
 var fallbackJobs=seedJobs();
 /* data lives in the shared backend now; local storage keeps only the
@@ -2902,6 +2921,59 @@ box.innerHTML='<div class="share-card"><div class="share-body"><h2>'+esc(msg)+'<
 /* ================= company portals ================= */
 function portalUrl(portal){return location.origin+location.pathname+"#Recruiter_"+portal.slug+"/"+portal.token;}
 function flagBadge(c){if(!c.flag)return "";var L={applied:"応募中",interviewing:"面接中",offer:"内定",hired:"採用決定",rejected:"見送り"};return '<span class="flag-badge flag-'+esc(c.flag)+'">'+esc(L[c.flag]||c.flag)+(c.flagCompany?"："+esc(c.flagCompany):"")+"</span>";}
+
+function yen(n){return "¥"+Number(n||0).toLocaleString("ja-JP");}
+function invoiceAdminHtml(portal){
+if(!invoicesReady)return '<p class="note" style="margin-top:16px">⚠ 請求テーブル未設定です。Supabaseで invoices.sql を実行してください。</p>';
+var invs=portalInvoices.filter(function(v){return v.portal_id===portal.id;});
+var rows=invs.map(function(v){
+return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid #eee">'
++'<b>'+esc(v.invoice_no)+'</b><span>'+esc(v.item||"")+(v.candidate_name?" · "+esc(v.candidate_name):"")+'</span>'
++'<b>'+yen(v.amount)+'</b><span class="sub">発行 '+(v.issued_date||"-")+' · 期限 '+(v.due_date||"-")+'</span>'
++'<span class="pill '+(v.status==="paid"?"st-introduced":"st-new")+'">'+(v.status==="paid"?"支払済み":"未払い")+'</span>'
++'<button type="button" class="btn btn-line btn-sm" data-invtoggle="'+esc(v.id)+'">'+(v.status==="paid"?"未払いに戻す":"支払済みにする")+'</button>'
++'<button type="button" class="btn danger btn-sm" data-invdel="'+esc(v.id)+'">削除</button></div>';
+}).join("");
+var pid=esc(portal.id);
+return '<p class="note" style="margin-top:18px"><b>請求書（この会社の請求タブに表示）</b></p>'
++(rows||'<p class="sub">請求書はまだありません。</p>')
++'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px">'
++'<input id="invCand-'+pid+'" placeholder="候補者名">'
++'<input id="invItem-'+pid+'" placeholder="項目" value="紹介手数料">'
++'<input id="invAmt-'+pid+'" type="number" placeholder="金額（税込）">'
++'<label class="sub">発行日<input id="invIssued-'+pid+'" type="date"></label>'
++'<label class="sub">支払期限<input id="invDue-'+pid+'" type="date"></label>'
++'<label class="sub">請求書PDF<input id="invPdf-'+pid+'" type="file" accept="application/pdf"></label>'
++'</div><div class="form-acts"><button type="button" class="btn btn-gold btn-sm" data-invadd="'+pid+'">請求書を追加</button></div>';
+}
+function bindInvoiceAdmin(){
+$$("#portalList [data-invtoggle]").forEach(function(b){b.addEventListener("click",async function(){
+var v=portalInvoices.filter(function(x){return x.id===b.getAttribute("data-invtoggle");})[0];if(!v)return;
+try{var rows=await sbApi("/rest/v1/portal_invoices?id=eq."+encodeURIComponent(v.id),{method:"PATCH",auth:true,prefer:"return=representation",body:{status:v.status==="paid"?"unpaid":"paid"}});
+portalInvoices=portalInvoices.map(function(x){return x.id===v.id?rows[0]:x;});renderPortals();}catch(e){toast(t("adSaveFail")+" "+e.message);}});});
+$$("#portalList [data-invdel]").forEach(function(b){b.addEventListener("click",async function(){
+if(!b.dataset.armed){b.dataset.armed="1";b.textContent=t("adDelConfirm");return;}
+try{await sbApi("/rest/v1/portal_invoices?id=eq."+encodeURIComponent(b.getAttribute("data-invdel")),{method:"DELETE",auth:true});
+portalInvoices=portalInvoices.filter(function(x){return x.id!==b.getAttribute("data-invdel");});renderPortals();toast(t("adDeleted"));}catch(e){toast(t("adSaveFail")+" "+e.message);}});});
+$$("#portalList [data-invadd]").forEach(function(b){b.addEventListener("click",async function(){
+var pid=b.getAttribute("data-invadd");
+var amt=parseInt(($("#invAmt-"+pid)||{}).value||"0",10);
+if(!amt){toast("金額を入力してください");return;}
+b.disabled=true;
+try{
+var no="INV-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+var body={portal_id:pid,invoice_no:no,candidate_name:($("#invCand-"+pid)||{}).value||"",item:($("#invItem-"+pid)||{}).value||"紹介手数料",
+amount:amt,issued_date:($("#invIssued-"+pid)||{}).value||null,due_date:($("#invDue-"+pid)||{}).value||null,status:"unpaid"};
+var rows=await sbApi("/rest/v1/portal_invoices",{method:"POST",auth:true,prefer:"return=representation",body:body});
+var rec=rows[0];
+var fEl=$("#invPdf-"+pid);var file=fEl&&fEl.files&&fEl.files[0];
+if(file){var path="invoices/"+no+"-"+Date.now()+".pdf";
+await sbApi("/storage/v1/object/candidate-cvs/"+encodePath(path),{method:"POST",auth:true,rawBody:true,body:file,headers:{"Content-Type":"application/pdf","x-upsert":"true"}});
+var patched=await sbApi("/rest/v1/portal_invoices?id=eq."+encodeURIComponent(rec.id),{method:"PATCH",auth:true,prefer:"return=representation",body:{pdf_path:path,pdf_name:file.name}});
+rec=patched[0];}
+portalInvoices.unshift(rec);renderPortals();toast("請求書を追加しました");
+}catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}});});
+}
 function renderPortals(){
 var box=$("#portalList");if(!box)return;
 if(!portalsReady){box.innerHTML='<div class="empty-box">⚠ 企業ポータル用テーブルが未設定です。Supabaseで candidate-share.sql を実行してください。</div>';return;}
@@ -2925,6 +2997,7 @@ return '<label><input type="checkbox" data-assign="'+esc(portal.id)+'" value="'+
 }).join("")+'</div>'
 +(candidates.length?"":'<p class="sub">候補者がまだ登録されていません。</p>')
 +'<div class="form-acts"><button type="button" class="btn btn-gold btn-sm" data-psave="'+esc(portal.id)+'">表示候補者を保存</button></div>'
++invoiceAdminHtml(portal)
 +'</div>';
 }).join("");
 $$("#portalList [data-pcopy]").forEach(function(b){b.addEventListener("click",function(){
@@ -2953,6 +3026,7 @@ portalLinks=portalLinks.filter(function(l){return l.portal_id!==b.getAttribute("
 renderPortals();toast(t("adDeleted"));
 }catch(e){b.disabled=false;toast(t("adSaveFail")+" "+e.message);}
 });});
+bindInvoiceAdmin();
 $$("#portalList [data-psave]").forEach(function(b){b.addEventListener("click",async function(){
 var pid=b.getAttribute("data-psave");b.disabled=true;
 var chosen=$$('#portalList [data-assign="'+pid+'"]:checked').map(function(x){return x.value;});
@@ -3037,7 +3111,7 @@ var res=await fetch(SB_URL+"/functions/v1/candidate-share?portal="+encodeURIComp
 {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
 var data=await res.json().catch(function(){return {};});
 if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
-var list=data.candidates||[];
+var list=data.candidates||[];var invoices=data.invoices||[];var portalTab="candidates";
 var pf={flag:"all",exp:"all",jlpt:"all",field:"all"};
 function expYears(c){var s=String(c.japanExperience||"");var y=/([0-9]+(?:\.[0-9]+)?)\s*年/.exec(s);var m=/([0-9]+)\s*(?:ヶ月|か月|ヵ月)/.exec(s);if(y||m)return (y?parseFloat(y[1]):0)+(m?parseInt(m[1],10)/12:0);return c.experienceYears!=null?Number(c.experienceYears):null;}
 function filtered(){return list.filter(function(c){
@@ -3047,6 +3121,48 @@ if(pf.field!=="all"&&String(c.field||"")!==pf.field)return false;
 if(pf.exp!=="all"){var e=expYears(c);if(e==null)return false;if(pf.exp==="lt1"&&!(e<1))return false;if(pf.exp==="1to2"&&!(e>=1&&e<2))return false;if(pf.exp==="2to3"&&!(e>=2&&e<3))return false;if(pf.exp==="3plus"&&!(e>=3))return false;}
 return true;});}
 function uniq(vals){var seen={},out=[];vals.forEach(function(v){if(v&&!seen[v]){seen[v]=1;out.push(v);}});return out;}
+
+function portalTabsHtml(){
+var unpaid=invoices.filter(function(v){return v.status!=="paid";}).length;
+return '<div class="portal-tabs"><button type="button" data-ptab="candidates" class="'+(portalTab==="candidates"?"on":"")+'">候補者</button>'
++'<button type="button" data-ptab="invoices" class="'+(portalTab==="invoices"?"on":"")+'">請求'+(unpaid?'<span class="tab-badge">'+unpaid+"</span>":"")+"</button></div>";
+}
+function bindPortalTabs(){
+$$("#shareContent [data-ptab]").forEach(function(b){b.addEventListener("click",function(){
+portalTab=b.getAttribute("data-ptab");
+if(portalTab==="invoices")showInvoices();else showList();
+window.scrollTo(0,0);});});
+}
+function portalHeadHtml(){
+return '<div class="ios-wrap">'
++'<div class="portal-brand"><span class="portal-logo"><img src="Apex-Talent-logo.png" alt="Apex Talent"></span><span class="portal-brand-text">APEX TALENT<small>ENGINEER RECRUITMENT</small></span></div>'
++'<div class="ios-eyebrow">候補者ご紹介</div>'
++'<div class="ios-title">'+esc(data.portal.companyName)+' 様専用</div>';
+}
+function showInvoices(){
+var today=new Date();today.setHours(0,0,0,0);
+var unpaid=invoices.filter(function(v){return v.status!=="paid";});
+var unpaidTotal=unpaid.reduce(function(a,v){return a+Number(v.amount||0);},0);
+var nextDue=unpaid.map(function(v){return v.dueDate;}).filter(Boolean).sort()[0]||"—";
+function pill(v){if(v.status==="paid")return '<span class="inv-pill inv-paid">支払済み</span>';
+if(v.dueDate&&new Date(v.dueDate+"T00:00:00")<today)return '<span class="inv-pill inv-overdue">期限超過</span>';
+return '<span class="inv-pill inv-unpaid">未払い</span>';}
+box.innerHTML=portalHeadHtml()
++'<div class="ios-sub">請求書 '+invoices.length+'件</div>'
++portalTabsHtml()
++'<div class="inv-summary"><div class="inv-sum"><small>未払い合計</small><b>'+yen(unpaidTotal)+'</b></div>'
++'<div class="inv-sum"><small>次回支払期限</small><b style="font-size:18px;padding-top:4px">'+esc(nextDue)+'</b></div></div>'
++(invoices.length?invoices.map(function(v){
+return '<div class="inv-card"><div class="inv-head"><span class="inv-no">'+esc(v.invoiceNo)+'</span>'+pill(v)+'</div>'
++'<div class="inv-amt">'+yen(v.amount)+'<span style="font-size:12px;color:#6e6e73;font-weight:600">（税込）</span></div>'
++'<div class="inv-meta">'+esc(v.item||"")+(v.candidateName?" · "+esc(v.candidateName):"")+'<br>発行日 '+(v.issuedDate||"—")+' · 支払期限 '+(v.dueDate||"—")+(v.note?"<br>"+esc(v.note):"")+'</div>'
++(v.pdfUrl?'<div class="inv-acts"><a class="cv-btn cv-btn-fill" target="_blank" rel="noopener" href="'+esc(v.pdfUrl)+'">請求書を開く</a>'
++'<a class="cv-btn cv-btn-line" href="'+esc(v.pdfUrl+(v.pdfUrl.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(v.pdfName||"請求書.pdf"))+'">ダウンロード</a></div>':"")
++'</div>';}).join("")
+:'<div class="ios-group"><div class="ios-row" style="cursor:default"><div class="ios-row-main"><div class="ios-row-name">現在、請求書はありません</div></div></div></div>')
++'<div class="ios-foot">このページは貴社専用です。リンクの転送はお控えください。</div></div>';
+bindPortalTabs();
+}
 function showList(){
 var view=filtered();
 var flagL={applied:"応募中",interviewing:"面接中",offer:"内定",hired:"採用決定",rejected:"見送り",none:"フラグなし"};
@@ -3057,11 +3173,9 @@ var filterHtml='<div class="portal-filters"><div class="portal-filters-grid">'
 +'<div><label>JLPT</label><select id="pfJlpt">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return c.jlpt&&c.jlpt!=="-"?String(c.jlpt):"";})).sort().map(function(j){return[j,"JLPT "+j];})),pf.jlpt)+"</select></div>"
 +'<div><label>業界・分野</label><select id="pfField">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return String(c.field||"");})).map(function(f){return[f,fieldLabel(f)];})),pf.field)+"</select></div>"
 +'</div><div class="portal-filter-foot"><span>'+view.length+" / "+list.length+'名を表示中</span><button type="button" class="portal-filter-clear" id="pfClear">フィルターをクリア</button></div></div>';
-box.innerHTML='<div class="ios-wrap">'
-+'<div class="portal-brand"><span class="portal-logo"><img src="Apex-Talent-logo.png" alt="Apex Talent"></span><span class="portal-brand-text">APEX TALENT<small>ENGINEER RECRUITMENT</small></span></div>'
-+'<div class="ios-eyebrow">候補者ご紹介</div>'
-+'<div class="ios-title">'+esc(data.portal.companyName)+' 様専用</div>'
-+'<div class="ios-sub">ご紹介候補者 '+list.length+'名</div>'+filterHtml
+box.innerHTML=portalHeadHtml()
++'<div class="ios-sub">ご紹介候補者 '+list.length+'名</div>'
++portalTabsHtml()+filterHtml
 +(view.length?'<div class="ios-group">'+view.map(function(c,i){
 var initials=(c.name||"?").replace(/\(SAMPLE\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
 return '<div class="ios-row" data-pidx="'+i+'">'
@@ -3076,6 +3190,7 @@ return '<div class="ios-row" data-pidx="'+i+'">'
 +'<div class="ios-foot">このページは貴社専用です。リンクの転送はお控えください。</div></div>';
 document.title=data.portal.companyName+" 様専用 | Apex Talent";
 [["pfFlag","flag"],["pfExp","exp"],["pfJlpt","jlpt"],["pfField","field"]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el)el.addEventListener("change",function(){pf[pair[1]]=el.value;showList();});});
+bindPortalTabs();
 var clr=document.getElementById("pfClear");if(clr)clr.addEventListener("click",function(){pf={flag:"all",exp:"all",jlpt:"all",field:"all"};showList();});
 $$("#shareContent [data-pidx]").forEach(function(el){el.addEventListener("click",function(){
 var c=view[parseInt(el.getAttribute("data-pidx"),10)];
