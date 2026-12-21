@@ -741,6 +741,44 @@ nav.mainnav{display:none!important}
 .inv-unpaid{background:#fff3d6;color:#8a5a00}.inv-overdue{background:#fde3e0;color:#b3261e}.inv-paid{background:#dcf5e3;color:#137333}
 .inv-acts{display:flex;gap:8px;margin-top:12px}
 .inv-acts a{flex:1;text-align:center}
+.portal-search-row{display:grid;grid-template-columns:1fr 150px;gap:10px;margin-bottom:12px}
+.portal-search-row input,.portal-search-row select{width:100%;padding:11px 12px;border:1px solid #e3e3e8;border-radius:10px;background:#f5f5f7;font-size:14px;color:#1d1d1f;box-sizing:border-box}
+.fav-btn{border:0;background:none;font-size:24px;line-height:1;color:#c7c7cc;cursor:pointer;padding:6px;-webkit-tap-highlight-color:transparent}
+.fav-btn.on{color:#e8a812}
+.cmp-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#6e6e73;cursor:pointer;padding:4px}
+.cmp-wrap input{width:20px;height:20px;accent-color:#0a1730}
+.compare-bar{position:sticky;bottom:14px;display:flex;gap:10px;align-items:center;background:#0a1730;color:#fff;border-radius:16px;padding:12px 16px;margin-top:14px;box-shadow:0 12px 32px rgba(10,23,48,.35);font-size:14px}
+.compare-bar button{border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.compare-bar .cmp-go{background:#e8c97a;color:#0a1730}
+.compare-bar .cmp-go:disabled{opacity:.45}
+.compare-bar .cmp-clear{background:transparent;color:#fff}
+.compare-modal{position:fixed;inset:0;background:rgba(10,23,48,.55);backdrop-filter:blur(6px);z-index:9998;display:flex;align-items:flex-end;justify-content:center}
+.compare-sheet{background:#f5f5f7;width:100%;max-width:860px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;box-sizing:border-box}
+.compare-sheet table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13px}
+.compare-sheet th,.compare-sheet td{padding:11px 12px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.compare-sheet th{background:#fafafc;color:#6e6e73;font-size:12px;white-space:nowrap}
+.timeline{display:flex;align-items:flex-start;margin:22px 0 6px}
+.tl-step{flex:1;text-align:center;position:relative;font-size:12px;color:#aeaeb2;font-weight:600}
+.tl-step:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#e5e5ea;margin:0 auto 7px;position:relative;z-index:1}
+.tl-step:after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:3px;background:#e5e5ea}
+.tl-step:first-child:after{display:none}
+.tl-step.done{color:#0a1730}.tl-step.done:before{background:#0a1730;box-shadow:0 0 0 4px rgba(232,201,122,.45)}
+.tl-step.done:after{background:#e8c97a}
+.tl-rejected{display:inline-block;background:#fde3e0;color:#b3261e;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;margin:18px 0 4px}
+.portal-actions{margin-top:8px}
+.portal-actions .pa-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.portal-actions button{flex:1;min-width:150px;padding:13px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+.pa-interview{background:#0a1730;color:#e8c97a}.pa-interview:disabled{background:#e5e5ea;color:#6e6e73}
+.pa-fav{background:#fff8e6;color:#8a5a00;border:1px solid #f0d48a!important}
+.pa-dl{background:#fff;color:#0066cc;border:1px solid #d6e4f5!important}
+.portal-actions textarea{width:100%;box-sizing:border-box;border:1px solid #e3e3e8;border-radius:12px;padding:12px;font-size:14px;font-family:inherit;resize:vertical;background:#fbfbfd}
+.pa-comment{background:#0066cc;color:#fff;margin-top:10px;width:100%}
+.inv-banner{border-radius:14px;padding:14px 16px;margin:14px 0;font-size:14px;line-height:1.6;font-weight:600}
+.inv-banner.overdue{background:#fde3e0;color:#8c1d18}
+.inv-banner.soon{background:#fff3d6;color:#7a5200}
+.doc-sec{background:#fff;border-radius:16px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.doc-sec h3{margin:0 0 8px;font-size:16px;color:#0a1730}
+.doc-sec p{margin:0;font-size:14px;line-height:1.8;color:#3a3a3c}
 </style>
 </head>
 <body>
@@ -2932,6 +2970,8 @@ return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;paddi
 +'<b>'+yen(v.amount)+'</b><span class="sub">発行 '+(v.issued_date||"-")+' · 期限 '+(v.due_date||"-")+'</span>'
 +'<span class="pill '+(v.status==="paid"?"st-introduced":"st-new")+'">'+(v.status==="paid"?"支払済み":"未払い")+'</span>'
 +'<button type="button" class="btn btn-line btn-sm" data-invtoggle="'+esc(v.id)+'">'+(v.status==="paid"?"未払いに戻す":"支払済みにする")+'</button>'
++'<button type="button" class="btn btn-line btn-sm" data-invpdf="'+esc(v.id)+'">請求書PDFを生成</button>'
++'<button type="button" class="btn btn-line btn-sm" data-invremind="'+esc(v.id)+'">督促文をコピー</button>'
 +'<button type="button" class="btn danger btn-sm" data-invdel="'+esc(v.id)+'">削除</button></div>';
 }).join("");
 var pid=esc(portal.id);
@@ -2947,6 +2987,14 @@ return '<p class="note" style="margin-top:18px"><b>請求書（この会社の�
 +'</div><div class="form-acts"><button type="button" class="btn btn-gold btn-sm" data-invadd="'+pid+'">請求書を追加</button></div>';
 }
 function bindInvoiceAdmin(){
+$$("#portalList [data-invpdf]").forEach(function(b){b.addEventListener("click",function(){
+var v=portalInvoices.filter(function(x){return x.id===b.getAttribute("data-invpdf");})[0];if(!v)return;
+var portal=companyPortals.filter(function(x){return x.id===v.portal_id;})[0];
+generateInvoicePdf(v,portal?portal.company_name:"");});});
+$$("#portalList [data-invremind]").forEach(function(b){b.addEventListener("click",function(){
+var v=portalInvoices.filter(function(x){return x.id===b.getAttribute("data-invremind");})[0];if(!v)return;
+var portal=companyPortals.filter(function(x){return x.id===v.portal_id;})[0];
+copyInvoiceReminder(v,portal?portal.company_name:"");});});
 $$("#portalList [data-invtoggle]").forEach(function(b){b.addEventListener("click",async function(){
 var v=portalInvoices.filter(function(x){return x.id===b.getAttribute("data-invtoggle");})[0];if(!v)return;
 try{var rows=await sbApi("/rest/v1/portal_invoices?id=eq."+encodeURIComponent(v.id),{method:"PATCH",auth:true,prefer:"return=representation",body:{status:v.status==="paid"?"unpaid":"paid"}});
@@ -3061,6 +3109,139 @@ renderPortals();toast("企業ポータルを作成しました");
 finally{e.target.disabled=false;}
 }
 });
+/* ================= portal extra features ================= */
+async function apexContact(company,message){
+return sbApi("/rest/v1/contact_messages",{method:"POST",prefer:"return=minimal",
+body:{name:company||"企業ポータル",company:company||"",email:"",phone:"",language:"ja",message:message}});
+}
+function apexMailto(subject,body){
+location.href="mailto:heinhtet.archi@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+function apexFavs(slug){try{return JSON.parse(localStorage.getItem("apex-favs-"+slug)||"[]");}catch(e){return[];}}
+function apexIsFav(slug,code){return apexFavs(slug).indexOf(code)>=0;}
+function apexToggleFav(slug,code){
+var f=apexFavs(slug);var i=f.indexOf(code);
+if(i>=0)f.splice(i,1);else f.push(code);
+try{localStorage.setItem("apex-favs-"+slug,JSON.stringify(f));}catch(e){}
+return i<0;
+}
+function timelineHtml(c){
+if(c.flag==="rejected")return '<div><span class="tl-rejected">見送り</span></div>';
+var steps=[["applied","応募中"],["interviewing","面接中"],["offer","内定"],["hired","採用決定"]];
+var idx=-1;steps.forEach(function(s,i){if(s[0]===c.flag)idx=i;});
+return '<div class="cv-sec">選考ステータス</div><div class="timeline">'
++steps.map(function(s,i){return '<div class="tl-step'+(i<=idx?" done":"")+'">'+s[1]+'</div>';}).join("")
++'</div>';
+}
+function portalActionsHtml(c){
+var ctx=window._portalCtx;if(!ctx)return "";
+var sent=false;try{sent=!!localStorage.getItem("apex-interview-"+ctx.slug+"-"+c.code);}catch(e){}
+var fav=apexIsFav(ctx.slug,c.code);
+return '<div class="cv-sec">アクション</div><div class="portal-actions">'
++'<div class="pa-row"><button type="button" class="pa-interview" id="paInterview"'+(sent?" disabled":"")+'>'+(sent?"✓ 面接リクエスト送信済み":"📅 面接を希望する")+'</button>'
++'<button type="button" class="pa-fav" id="paFav">'+(fav?"★ お気に入り済み":"☆ お気に入り")+'</button></div>'
++'<div class="pa-row"><button type="button" class="pa-dl" id="paDownloadAll">⬇ 書類を一括ダウンロード</button></div>'
++'<textarea id="paComment" rows="3" placeholder="この候補者へのコメント・質問を入力してください"></textarea>'
++'<button type="button" class="pa-comment" id="paCommentSend">コメントを送信</button>'
++'</div>';
+}
+async function apexDownloadAll(c){
+var files=[];
+if(c.resumeUrl)files.push({url:c.resumeUrl,name:c.resumeName||"履歴書.pdf"});
+if(c.workHistoryUrl)files.push({url:c.workHistoryUrl,name:c.workHistoryName||"職務経歴書.pdf"});
+if(c.videoFileUrl)files.push({url:c.videoFileUrl,name:(c.code||"candidate")+"-intro-video.mp4"});
+if(!files.length){toast("ダウンロードできる書類がありません");return;}
+function sequential(){
+files.forEach(function(f,i){setTimeout(function(){
+var a=document.createElement("a");
+a.href=f.url+(f.url.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(f.name);
+a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+},i*700);});
+toast("書類を順番にダウンロードします");
+}
+try{
+if(!window.JSZip){
+await new Promise(function(resolve,reject){
+var sc=document.createElement("script");
+sc.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});
+}
+var zip=new window.JSZip();var ok=0;
+for(var i=0;i<files.length;i++){
+try{var r=await fetch(files[i].url);if(!r.ok)throw new Error("HTTP "+r.status);
+zip.file(files[i].name,await r.blob());ok++;}catch(e){}
+}
+if(!ok)throw new Error("no files");
+var blob=await zip.generateAsync({type:"blob"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download=(c.code||"candidate")+"-documents.zip";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+toast("ZIPをダウンロードしました（"+ok+"件）");
+}catch(e){sequential();}
+}
+function jpDate(s){
+if(!s)return "—";
+var d=new Date(s+"T00:00:00");if(isNaN(d))return s;
+return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+function generateInvoicePdf(v,companyName){
+var amount=Number(v.amount||0);
+var sub=Math.round(amount/1.1);var tax=amount-sub;
+var logoUrl=location.origin+location.pathname.replace(/[^/]*$/,"")+"Apex-Talent-logo.png";
+var item=v.item||"紹介手数料";
+var subject=item+(v.candidate_name?"（"+v.candidate_name+" 様）":"");
+var w=window.open("","_blank");
+if(!w){toast("ポップアップを許可してください");return;}
+var html='<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>請求書 '+esc(v.invoice_no||"")+'</title>'
++'<style>@page{size:A4;margin:18mm}body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color:#1d1d1f;font-size:13px;margin:0}'
++'h1{text-align:center;font-size:24px;letter-spacing:.35em;color:#0a1730;margin:10px 0 4px}.rule{width:180px;height:2px;background:#0a1730;margin:0 auto 26px}'
++'.meta{text-align:right;line-height:1.9}.meta b{color:#6e6e73}'
++'.to{font-size:16px;font-weight:700;border-bottom:2px solid #1d1d1f;display:inline-block;padding-bottom:5px;margin-top:6px}'
++'.issuer{float:right;text-align:left}.logo-box{display:inline-flex;align-items:center;gap:10px}.logo-sq{width:42px;height:42px;background:#0a1730;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}'
++'.logo-sq img{width:34px;height:34px;object-fit:contain}.brand{font-weight:800;color:#0a1730;font-size:16px}.brand small{display:block;color:#b8912f;font-size:8px;letter-spacing:.18em}'
++'.clear{clear:both}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #c9c9d1;padding:9px 12px}'
++'th{background:#f0f0f4;text-align:center}.num{text-align:right}.amt{font-size:19px;font-weight:800;color:#0a1730}'
++'.totals{width:46%;margin-left:auto}.totals td:first-child{text-align:right;color:#3a3a3c}'
++'.sec{font-weight:700;margin:26px 0 8px}.bank{line-height:2.1}.note{color:#6e6e73;font-size:12px}'
++'@media print{.noprint{display:none}}</style></head><body>'
++'<h1>請 求 書</h1><div class="rule"></div>'
++'<div class="meta"><b>請求番号：</b>'+esc(v.invoice_no||"")+'<br><b>発行日：</b>'+jpDate(v.issued_date)+'</div>'
++'<div class="to">'+esc(companyName||"")+'　御中</div>'
++'<div class="issuer"><span class="logo-box"><span class="logo-sq"><img src="'+logoUrl+'" alt=""></span>'
++'<span class="brand">Apex Talent<small>ENGINEER RECRUITMENT</small></span></span></div>'
++'<div class="clear"></div><p>下記の通りご請求申し上げます。</p>'
++'<p>件　名：　'+esc(subject)+'</p>'
++'<p>金　額：　<span class="amt">¥'+amount.toLocaleString("ja-JP")+'</span>（税込）</p>'
++'<p>支払期限：　'+jpDate(v.due_date)+'</p>'
++'<table><tr><th style="width:52%">品名・内容</th><th>数量</th><th>単価</th><th>金額</th></tr>'
++'<tr><td>'+esc(item)+(v.candidate_name?'<br><span style="color:#6e6e73">'+esc(v.candidate_name)+' 様</span>':"")+'</td>'
++'<td class="num">1</td><td class="num">'+sub.toLocaleString("ja-JP")+'</td><td class="num">'+sub.toLocaleString("ja-JP")+'</td></tr>'
++'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td></tr></table>'
++'<table class="totals"><tr><td>小計</td><td class="num">'+sub.toLocaleString("ja-JP")+'</td></tr>'
++'<tr><td>消費税（10%）</td><td class="num">'+tax.toLocaleString("ja-JP")+'</td></tr>'
++'<tr><td><b>合計</b></td><td class="num"><b>¥'+amount.toLocaleString("ja-JP")+'</b></td></tr></table>'
++'<div class="sec">【お振込先】</div><div class="bank">銀行名：<br>支店名：<br>口座種別・口座番号：<br>口座名義：</div>'
++'<div class="sec">【備考】</div><p class="note">※恐れ入りますが、振込手数料は貴社にてご負担ください。</p>'
++'<p class="noprint" style="text-align:center;margin-top:30px"><button onclick="window.print()" style="padding:12px 28px;font-size:15px;border:0;border-radius:10px;background:#0a1730;color:#e8c97a;font-weight:700;cursor:pointer">印刷 / PDFとして保存</button></p>'
++'</body></html>';
+w.document.open();w.document.write(html);w.document.close();
+setTimeout(function(){try{w.focus();w.print();}catch(e){}},700);
+}
+function copyInvoiceReminder(v,companyName){
+var text=companyName+" 御中\n\nお世話になっております。Apex Talentです。\n"
++"下記請求書のお支払い期限が近づいておりますので、ご確認をお願いいたします。\n\n"
++"請求番号："+(v.invoice_no||"")+"\n"
++"内容："+(v.item||"紹介手数料")+(v.candidate_name?"（"+v.candidate_name+" 様）":"")+"\n"
++"ご請求金額："+yen(v.amount)+"（税込）\n"
++"支払期限："+jpDate(v.due_date)+"\n\n"
++"すでにお手続き済みの場合は、行き違いをご容赦ください。\n"
++"ご不明点がございましたら、お気軽にご連絡ください。\n\nApex Talent";
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){toast("督促文をコピーしました");},function(){fallbackCopy(text);toast("督促文をコピーしました");});
+}else{fallbackCopy(text);toast("督促文をコピーしました");}
+}
+
 function candidateProfileHtml(c,backHtml){
 function row(label,val){return val?'<tr><th>'+esc(label)+'</th><td>'+esc(val)+'</td></tr>':"";}
 function doc(title,url,name){
@@ -3079,6 +3260,7 @@ return (backHtml||"")+'<div class="cv-sheet">'
 +'</div>'
 +'<div class="cv-name">'+esc(c.name||"")+'</div>'
 +(c.katakana?'<div class="cv-kata">'+esc(c.katakana)+'</div>':"")
++timelineHtml(c)
 +'<table class="cv-table">'
 +row("年齢",c.age!=null?c.age+"歳":"")
 +row("国籍",c.nationality)
@@ -3097,6 +3279,7 @@ return (backHtml||"")+'<div class="cv-sheet">'
 +doc("履歴書",c.resumeUrl,c.resumeName)
 +doc("職務経歴書",c.workHistoryUrl,c.workHistoryName)
 +'</div>'
++portalActionsHtml(c)
 +'<div class="cv-foot"><span>Apex Talent 候補者プロフィール</span><span>リンクの転送はお控えください</span></div>'
 +'</div>';
 }
@@ -3112,25 +3295,32 @@ var res=await fetch(SB_URL+"/functions/v1/candidate-share?portal="+encodeURIComp
 var data=await res.json().catch(function(){return {};});
 if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
 var list=data.candidates||[];var invoices=data.invoices||[];var portalTab="candidates";
-var pf={flag:"all",exp:"all",jlpt:"all",field:"all"};
+window._portalCtx={slug:slug,company:data.portal.companyName};
+var pf={flag:"all",exp:"all",jlpt:"all",field:"all",q:"",sort:"new"};
+var compareCodes=[];
 function expYears(c){var s=String(c.japanExperience||"");var y=/([0-9]+(?:\.[0-9]+)?)\s*年/.exec(s);var m=/([0-9]+)\s*(?:ヶ月|か月|ヵ月)/.exec(s);if(y||m)return (y?parseFloat(y[1]):0)+(m?parseInt(m[1],10)/12:0);return c.experienceYears!=null?Number(c.experienceYears):null;}
 function filtered(){return list.filter(function(c){
 if(pf.flag!=="all"&&(c.flag||"none")!==pf.flag)return false;
 if(pf.jlpt!=="all"&&String(c.jlpt||"")!==pf.jlpt)return false;
 if(pf.field!=="all"&&String(c.field||"")!==pf.field)return false;
 if(pf.exp!=="all"){var e=expYears(c);if(e==null)return false;if(pf.exp==="lt1"&&!(e<1))return false;if(pf.exp==="1to2"&&!(e>=1&&e<2))return false;if(pf.exp==="2to3"&&!(e>=2&&e<3))return false;if(pf.exp==="3plus"&&!(e>=3))return false;}
-return true;});}
+if(pf.q){var q=pf.q.toLowerCase();if(String(c.name||"").toLowerCase().indexOf(q)<0&&String(c.code||"").toLowerCase().indexOf(q)<0)return false;}
+return true;}).sort(function(a,b){
+if(pf.sort==="exp"){var ea=expYears(a),eb=expYears(b);return (eb==null?-1:eb)-(ea==null?-1:ea);}
+if(pf.sort==="jlpt"){function rank(c){var m=/N([1-5])/.exec(String(c.jlpt||""));return m?parseInt(m[1],10):99;}return rank(a)-rank(b);}
+return 0;});}
 function uniq(vals){var seen={},out=[];vals.forEach(function(v){if(v&&!seen[v]){seen[v]=1;out.push(v);}});return out;}
 
 function portalTabsHtml(){
 var unpaid=invoices.filter(function(v){return v.status!=="paid";}).length;
 return '<div class="portal-tabs"><button type="button" data-ptab="candidates" class="'+(portalTab==="candidates"?"on":"")+'">候補者</button>'
-+'<button type="button" data-ptab="invoices" class="'+(portalTab==="invoices"?"on":"")+'">請求'+(unpaid?'<span class="tab-badge">'+unpaid+"</span>":"")+"</button></div>";
++'<button type="button" data-ptab="invoices" class="'+(portalTab==="invoices"?"on":"")+'">請求'+(unpaid?'<span class="tab-badge">'+unpaid+"</span>":"")+"</button>"
++'<button type="button" data-ptab="docs" class="'+(portalTab==="docs"?"on":"")+'">書類</button></div>';
 }
 function bindPortalTabs(){
 $$("#shareContent [data-ptab]").forEach(function(b){b.addEventListener("click",function(){
 portalTab=b.getAttribute("data-ptab");
-if(portalTab==="invoices")showInvoices();else showList();
+if(portalTab==="invoices")showInvoices();else if(portalTab==="docs")showDocs();else showList();
 window.scrollTo(0,0);});});
 }
 function portalHeadHtml(){
@@ -3138,6 +3328,26 @@ return '<div class="ios-wrap">'
 +'<div class="portal-brand"><span class="portal-logo"><img src="Apex-Talent-logo.png" alt="Apex Talent"></span><span class="portal-brand-text">APEX TALENT<small>ENGINEER RECRUITMENT</small></span></div>'
 +'<div class="ios-eyebrow">候補者ご紹介</div>'
 +'<div class="ios-title">'+esc(data.portal.companyName)+' 様専用</div>';
+}
+
+function showDocs(){
+var pdfs=invoices.filter(function(v){return v.pdfUrl;});
+box.innerHTML=portalHeadHtml()
++'<div class="ios-sub">契約・書類</div>'
++portalTabsHtml()
++'<div style="height:14px"></div>'
++'<div class="doc-sec"><h3>基本契約について</h3><p>候補者のご紹介および採用に関する条件は、貴社とApex Talentとの間で締結する基本契約書（人材紹介契約書）の定めによります。契約内容の確認や締結手続きについては、Apex Talent担当者までお問い合わせください。</p></div>'
++'<div class="doc-sec"><h3>紹介手数料</h3><p>紹介手数料の金額、算定方法およびお支払い時期は、基本契約書の定めによります。請求書は本ポータルの「請求」タブに発行され、PDFをダウンロードいただけます。</p></div>'
++'<div class="doc-sec"><h3>返金規定</h3><p>採用決定後の早期退職等に関する返金の条件および割合は、基本契約書の定めによります。詳細は契約書をご確認ください。</p></div>'
++'<div class="doc-sec"><h3>請求書PDF</h3>'
++(pdfs.length?pdfs.map(function(v){
+return '<p style="margin-bottom:10px">'+esc(v.invoiceNo)+' · '+esc(v.item||"")+' · '+yen(v.amount)
++'<br><a href="'+esc(v.pdfUrl)+'" target="_blank" rel="noopener" style="color:#0066cc;font-weight:600">請求書を開く</a>'
++'　<a href="'+esc(v.pdfUrl+(v.pdfUrl.indexOf("?")>=0?"&":"?")+"download="+encodeURIComponent(v.pdfName||"請求書.pdf"))+'" style="color:#0066cc;font-weight:600">ダウンロード</a></p>';
+}).join(""):'<p>現在、ダウンロード可能な請求書PDFはありません。</p>')
++'</div>'
++'<div class="ios-foot">このページは貴社専用です。リンクの転送はお控えください。</div></div>';
+bindPortalTabs();
 }
 function showInvoices(){
 var today=new Date();today.setHours(0,0,0,0);
@@ -3150,6 +3360,13 @@ return '<span class="inv-pill inv-unpaid">未払い</span>';}
 box.innerHTML=portalHeadHtml()
 +'<div class="ios-sub">請求書 '+invoices.length+'件</div>'
 +portalTabsHtml()
++(function(){
+var overdue=unpaid.filter(function(v){return v.dueDate&&new Date(v.dueDate+"T00:00:00")<today;});
+var soon=unpaid.filter(function(v){if(!v.dueDate)return false;var dd=new Date(v.dueDate+"T00:00:00");return dd>=today&&(dd-today)<=7*86400000;});
+var h="";
+if(overdue.length)h+='<div class="inv-banner overdue">⚠ 支払期限を過ぎた請求書が'+overdue.length+'件あります（'+yen(overdue.reduce(function(a,v){return a+Number(v.amount||0);},0))+'）。お手続きをお願いいたします。</div>';
+if(soon.length)h+='<div class="inv-banner soon">⏰ 支払期限が7日以内の請求書が'+soon.length+'件あります。次回期限：'+esc(nextDue)+'</div>';
+return h;})()
 +'<div class="inv-summary"><div class="inv-sum"><small>未払い合計</small><b>'+yen(unpaidTotal)+'</b></div>'
 +'<div class="inv-sum"><small>次回支払期限</small><b style="font-size:18px;padding-top:4px">'+esc(nextDue)+'</b></div></div>'
 +(invoices.length?invoices.map(function(v){
@@ -3167,7 +3384,10 @@ function showList(){
 var view=filtered();
 var flagL={applied:"応募中",interviewing:"面接中",offer:"内定",hired:"採用決定",rejected:"見送り",none:"フラグなし"};
 function opts(pairs,cur){return pairs.map(function(p){return '<option value="'+esc(p[0])+'"'+(p[0]===cur?" selected":"")+'>'+esc(p[1])+"</option>";}).join("");}
-var filterHtml='<div class="portal-filters"><div class="portal-filters-grid">'
+var filterHtml='<div class="portal-filters"><div class="portal-search-row">'
++'<input id="pfSearch" type="search" placeholder="名前・候補者コードで検索" value="'+esc(pf.q)+'">'
++'<select id="pfSort">'+opts([["new","新着順"],["exp","経験順"],["jlpt","JLPT順"]],pf.sort)+'</select></div>'
++'<div class="portal-filters-grid">'
 +'<div><label>フラグ</label><select id="pfFlag">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return c.flag||"none";})).map(function(f){return[f,flagL[f]||f];})),pf.flag)+"</select></div>"
 +'<div><label>日本での経験</label><select id="pfExp">'+opts([["all","すべて"],["lt1","1年未満"],["1to2","1〜2年"],["2to3","2〜3年"],["3plus","3年以上"]],pf.exp)+"</select></div>"
 +'<div><label>JLPT</label><select id="pfJlpt">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return c.jlpt&&c.jlpt!=="-"?String(c.jlpt):"";})).sort().map(function(j){return[j,"JLPT "+j];})),pf.jlpt)+"</select></div>"
@@ -3184,23 +3404,105 @@ return '<div class="ios-row" data-pidx="'+i+'">'
 +'<div class="ios-row-meta">'+esc(fieldLabel(c.field))+(c.japanExperience?' · 日本経験 '+esc(c.japanExperience):"")+(c.currentAddress?' · '+esc(c.currentAddress):"")+'</div>'
 +'<div style="margin-top:7px">'+(c.jlpt&&c.jlpt!=="-"?'<span class="ios-chip">JLPT '+esc(c.jlpt)+'</span>':"")
 +'<span class="ios-chip">'+esc(c.code||"")+'</span>'+flagBadge(c)+'</div></div>'
++'<button type="button" class="fav-btn'+(apexIsFav(slug,c.code)?" on":"")+'" data-fav="'+esc(c.code)+'" aria-label="お気に入り">'+(apexIsFav(slug,c.code)?"★":"☆")+'</button>'
++'<label class="cmp-wrap"><input type="checkbox" data-cmp="'+esc(c.code)+'"'+(compareCodes.indexOf(c.code)>=0?" checked":"")+'>比較</label>'
 +'<div class="ios-chev">›</div></div>';
 }).join("")+'</div>'
 :'<div class="ios-group"><div class="ios-row" style="cursor:default"><div class="ios-row-main"><div class="ios-row-name">条件に合う候補者はいません</div></div></div></div>')
++(compareCodes.length?'<div class="compare-bar"><span style="flex:1">'+compareCodes.length+'名を選択中（最大3名）</span>'
++'<button type="button" class="cmp-clear" id="cmpClear">クリア</button>'
++'<button type="button" class="cmp-go" id="cmpGo"'+(compareCodes.length<2?" disabled":"")+'>比較する</button></div>':"")
 +'<div class="ios-foot">このページは貴社専用です。リンクの転送はお控えください。</div></div>';
 document.title=data.portal.companyName+" 様専用 | Apex Talent";
 [["pfFlag","flag"],["pfExp","exp"],["pfJlpt","jlpt"],["pfField","field"]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el)el.addEventListener("change",function(){pf[pair[1]]=el.value;showList();});});
 bindPortalTabs();
-var clr=document.getElementById("pfClear");if(clr)clr.addEventListener("click",function(){pf={flag:"all",exp:"all",jlpt:"all",field:"all"};showList();});
-$$("#shareContent [data-pidx]").forEach(function(el){el.addEventListener("click",function(){
+var clr=document.getElementById("pfClear");if(clr)clr.addEventListener("click",function(){pf={flag:"all",exp:"all",jlpt:"all",field:"all",q:"",sort:"new"};showList();});
+
+var searchEl=document.getElementById("pfSearch");
+if(searchEl)searchEl.addEventListener("input",function(){
+pf.q=searchEl.value;var pos=searchEl.selectionStart;showList();
+var el2=document.getElementById("pfSearch");if(el2){el2.focus();try{el2.setSelectionRange(pos,pos);}catch(e){}}});
+var sortEl=document.getElementById("pfSort");
+if(sortEl)sortEl.addEventListener("change",function(){pf.sort=sortEl.value;showList();});
+$$("#shareContent [data-fav]").forEach(function(b){b.addEventListener("click",function(e){
+e.stopPropagation();apexToggleFav(slug,b.getAttribute("data-fav"));showList();});});
+$$("#shareContent [data-cmp]").forEach(function(cb){cb.addEventListener("click",function(e){e.stopPropagation();});
+cb.addEventListener("change",function(){
+var code=cb.getAttribute("data-cmp");
+if(cb.checked){if(compareCodes.length>=3){cb.checked=false;toast("比較は最大3名までです");return;}compareCodes.push(code);}
+else compareCodes=compareCodes.filter(function(x){return x!==code;});
+showList();});});
+var cmpClear=document.getElementById("cmpClear");
+if(cmpClear)cmpClear.addEventListener("click",function(){compareCodes=[];showList();});
+var cmpGo=document.getElementById("cmpGo");
+if(cmpGo)cmpGo.addEventListener("click",function(){
+var cs=compareCodes.map(function(code){return list.filter(function(c){return c.code===code;})[0];}).filter(Boolean);
+var flagName={applied:"応募中",interviewing:"面接中",offer:"内定",hired:"採用決定",rejected:"見送り"};
+function crow(label,fn){return '<tr><th>'+label+'</th>'+cs.map(function(c){return '<td>'+esc(fn(c)||"—")+'</td>';}).join("")+'</tr>';}
+var modal=document.createElement("div");modal.className="compare-modal";
+modal.innerHTML='<div class="compare-sheet"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
++'<b style="font-size:17px;color:#0a1730">候補者比較</b>'
++'<button type="button" id="cmpClose" style="border:0;background:#e9e9ee;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer">✕</button></div>'
++'<div style="overflow-x:auto"><table>'
++'<tr><th></th>'+cs.map(function(c){return '<td><b>'+esc(c.name||"")+'</b><br><span style="color:#6e6e73">'+esc(c.code||"")+'</span></td>';}).join("")+'</tr>'
++crow("年齢",function(c){return c.age!=null?c.age+"歳":"";})
++crow("分野",function(c){return fieldLabel(c.field);})
++crow("日本での経験",function(c){return c.japanExperience||(c.experienceYears!=null?c.experienceYears+"年":"");})
++crow("JLPT",function(c){return c.jlpt&&c.jlpt!=="-"?"JLPT "+c.jlpt:"";})
++crow("フラグ",function(c){return flagName[c.flag]||"—";})
++crow("取得資格",function(c){return c.certificates;})
++crow("現在の住所",function(c){return c.currentAddress;})
++'</table></div></div>';
+document.body.appendChild(modal);
+modal.addEventListener("click",function(e){if(e.target===modal)modal.remove();});
+document.getElementById("cmpClose").addEventListener("click",function(){modal.remove();});
+});
+$$("#shareContent [data-pidx]").forEach(function(el){el.addEventListener("click",function(e){
+if(e.target.closest("[data-fav]")||e.target.closest(".cmp-wrap"))return;
 var c=view[parseInt(el.getAttribute("data-pidx"),10)];
+try{
+var vk="apex-view-"+slug+"-"+c.code;
+if(!sessionStorage.getItem(vk)){sessionStorage.setItem(vk,"1");
+apexContact(data.portal.companyName,"[閲覧ログ] "+(c.code||"")+" "+(c.name||"")+" を閲覧").catch(function(){});}
+}catch(err){}
 box.innerHTML='<div class="ios-wrap" style="max-width:820px">'
 +'<div class="portal-brand"><span class="portal-logo"><img src="Apex-Talent-logo.png" alt="Apex Talent"></span><span class="portal-brand-text">APEX TALENT<small>ENGINEER RECRUITMENT</small></span></div>'
 +'<button type="button" class="ios-back" id="portalBack">‹ 候補者一覧</button>'
 +candidateProfileHtml(c)+'</div>';
 window.scrollTo(0,0);
 $("#portalBack").addEventListener("click",function(){showList();window.scrollTo(0,0);});
+var ivBtn=document.getElementById("paInterview");
+if(ivBtn)ivBtn.addEventListener("click",async function(){
+ivBtn.disabled=true;ivBtn.textContent="送信中…";
+var msg="[面接希望] "+data.portal.companyName+" 様が候補者 "+(c.code||"")+" "+(c.name||"")+" の面接を希望しています。";
+var ok=true;
+try{await apexContact(data.portal.companyName,msg);}catch(err){ok=false;}
+try{localStorage.setItem("apex-interview-"+slug+"-"+c.code,"1");}catch(err){}
+ivBtn.textContent="✓ 面接リクエスト送信済み";
+toast(ok?"面接リクエストを送信しました":"メールアプリから送信してください");
+apexMailto("[Apex Talent] 面接希望 "+(c.code||"")+" "+(c.name||""),msg+"\n\n会社名："+data.portal.companyName);
+});
+var favBtn=document.getElementById("paFav");
+if(favBtn)favBtn.addEventListener("click",function(){
+var on=apexToggleFav(slug,c.code);
+favBtn.textContent=on?"★ お気に入り済み":"☆ お気に入り";
+toast(on?"お気に入りに追加しました":"お気に入りを解除しました");});
+var dlBtn=document.getElementById("paDownloadAll");
+if(dlBtn)dlBtn.addEventListener("click",function(){apexDownloadAll(c);});
+var cmBtn=document.getElementById("paCommentSend");
+if(cmBtn)cmBtn.addEventListener("click",async function(){
+var ta=document.getElementById("paComment");var txt=(ta.value||"").trim();
+if(!txt){toast("コメントを入力してください");ta.focus();return;}
+cmBtn.disabled=true;cmBtn.textContent="送信中…";
+var msg="[候補者コメント] "+(c.code||"")+" "+(c.name||"")+"\n"+txt;
+var ok=true;
+try{await apexContact(data.portal.companyName,msg);}catch(err){ok=false;}
+ta.value="";cmBtn.disabled=false;cmBtn.textContent="コメントを送信";
+toast(ok?"コメントを送信しました":"メールアプリから送信してください");
+apexMailto("[Apex Talent] 候補者コメント "+(c.code||"")+" "+(c.name||""),msg+"\n\n会社名："+data.portal.companyName);
+});
 });});
+
 }
 showList();
 var warn=document.createElement("div");warn.className="portal-warn";
