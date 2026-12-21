@@ -705,6 +705,20 @@ nav.mainnav{display:none!important}
 
 .cv-video-loading{opacity:0;pointer-events:none}
 .cv-video-wrap.show-loading .cv-video-loading{opacity:1}
+
+.portal-filters{background:#fff;border-radius:16px;padding:14px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.portal-filters-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:640px){.portal-filters-grid{grid-template-columns:repeat(4,1fr)}}
+.portal-filters label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#6e6e73;margin-bottom:5px}
+.portal-filters select{width:100%;padding:10px;border:1px solid #e3e3e8;border-radius:10px;background:#f5f5f7;font-size:14px;color:#1d1d1f}
+.portal-filter-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:#6e6e73}
+.portal-filter-clear{border:0;background:none;color:#0066cc;font-size:13px;font-weight:600;cursor:pointer;padding:4px}
+.portal-warn{position:fixed;inset:0;background:rgba(10,23,48,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.portal-warn-card{background:#fff;border-radius:20px;max-width:400px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:heroUp .45s cubic-bezier(.22,.8,.3,1) both}
+.portal-warn-card img{width:56px;height:56px;object-fit:contain}
+.portal-warn-card h3{margin:12px 0 8px;font-size:18px;color:#0a1730}
+.portal-warn-card p{font-size:14px;line-height:1.7;color:#3a3a3c;margin:0}
+.portal-warn-card button{margin-top:20px;width:100%;padding:13px;border:0;border-radius:12px;background:#0a1730;color:#e8c97a;font-size:15px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3020,13 +3034,31 @@ var res=await fetch(SB_URL+"/functions/v1/candidate-share?portal="+encodeURIComp
 var data=await res.json().catch(function(){return {};});
 if(!res.ok)throw new Error(data.error||("HTTP "+res.status));
 var list=data.candidates||[];
+var pf={flag:"all",exp:"all",jlpt:"all",field:"all"};
+function expYears(c){var s=String(c.japanExperience||"");var y=/([0-9]+(?:\.[0-9]+)?)\s*年/.exec(s);var m=/([0-9]+)\s*(?:ヶ月|か月|ヵ月)/.exec(s);if(y||m)return (y?parseFloat(y[1]):0)+(m?parseInt(m[1],10)/12:0);return c.experienceYears!=null?Number(c.experienceYears):null;}
+function filtered(){return list.filter(function(c){
+if(pf.flag!=="all"&&(c.flag||"none")!==pf.flag)return false;
+if(pf.jlpt!=="all"&&String(c.jlpt||"")!==pf.jlpt)return false;
+if(pf.field!=="all"&&String(c.field||"")!==pf.field)return false;
+if(pf.exp!=="all"){var e=expYears(c);if(e==null)return false;if(pf.exp==="lt1"&&!(e<1))return false;if(pf.exp==="1to2"&&!(e>=1&&e<2))return false;if(pf.exp==="2to3"&&!(e>=2&&e<3))return false;if(pf.exp==="3plus"&&!(e>=3))return false;}
+return true;});}
+function uniq(vals){var seen={},out=[];vals.forEach(function(v){if(v&&!seen[v]){seen[v]=1;out.push(v);}});return out;}
 function showList(){
+var view=filtered();
+var flagL={applied:"応募中",interviewing:"面接中",offer:"内定",hired:"採用決定",rejected:"見送り",none:"フラグなし"};
+function opts(pairs,cur){return pairs.map(function(p){return '<option value="'+esc(p[0])+'"'+(p[0]===cur?" selected":"")+'>'+esc(p[1])+"</option>";}).join("");}
+var filterHtml='<div class="portal-filters"><div class="portal-filters-grid">'
++'<div><label>フラグ</label><select id="pfFlag">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return c.flag||"none";})).map(function(f){return[f,flagL[f]||f];})),pf.flag)+"</select></div>"
++'<div><label>日本での経験</label><select id="pfExp">'+opts([["all","すべて"],["lt1","1年未満"],["1to2","1〜2年"],["2to3","2〜3年"],["3plus","3年以上"]],pf.exp)+"</select></div>"
++'<div><label>JLPT</label><select id="pfJlpt">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return c.jlpt&&c.jlpt!=="-"?String(c.jlpt):"";})).sort().map(function(j){return[j,"JLPT "+j];})),pf.jlpt)+"</select></div>"
++'<div><label>業界・分野</label><select id="pfField">'+opts([["all","すべて"]].concat(uniq(list.map(function(c){return String(c.field||"");})).map(function(f){return[f,fieldLabel(f)];})),pf.field)+"</select></div>"
++'</div><div class="portal-filter-foot"><span>'+view.length+" / "+list.length+'名を表示中</span><button type="button" class="portal-filter-clear" id="pfClear">フィルターをクリア</button></div></div>';
 box.innerHTML='<div class="ios-wrap">'
 +'<div class="portal-brand"><span class="portal-logo"><img src="Apex-Talent-logo.png" alt="Apex Talent"></span><span class="portal-brand-text">APEX TALENT<small>ENGINEER RECRUITMENT</small></span></div>'
 +'<div class="ios-eyebrow">候補者ご紹介</div>'
 +'<div class="ios-title">'+esc(data.portal.companyName)+' 様専用</div>'
-+'<div class="ios-sub">ご紹介候補者 '+list.length+'名</div>'
-+(list.length?'<div class="ios-group">'+list.map(function(c,i){
++'<div class="ios-sub">ご紹介候補者 '+list.length+'名</div>'+filterHtml
++(view.length?'<div class="ios-group">'+view.map(function(c,i){
 var initials=(c.name||"?").replace(/\(SAMPLE\)/g,"").trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join("");
 return '<div class="ios-row" data-pidx="'+i+'">'
 +(c.photoUrl?'<img class="ios-avatar" src="'+esc(c.photoUrl)+'" alt="">':'<div class="ios-avatar-empty">'+esc(initials)+'</div>')
@@ -3036,11 +3068,13 @@ return '<div class="ios-row" data-pidx="'+i+'">'
 +'<span class="ios-chip">'+esc(c.code||"")+'</span>'+flagBadge(c)+'</div></div>'
 +'<div class="ios-chev">›</div></div>';
 }).join("")+'</div>'
-:'<div class="ios-group"><div class="ios-row" style="cursor:default"><div class="ios-row-main"><div class="ios-row-name">現在ご紹介できる候補者はいません</div></div></div></div>')
+:'<div class="ios-group"><div class="ios-row" style="cursor:default"><div class="ios-row-main"><div class="ios-row-name">条件に合う候補者はいません</div></div></div></div>')
 +'<div class="ios-foot">このページは貴社専用です。リンクの転送はお控えください。</div></div>';
 document.title=data.portal.companyName+" 様専用 | Apex Talent";
+[["pfFlag","flag"],["pfExp","exp"],["pfJlpt","jlpt"],["pfField","field"]].forEach(function(pair){var el=document.getElementById(pair[0]);if(el)el.addEventListener("change",function(){pf[pair[1]]=el.value;showList();});});
+var clr=document.getElementById("pfClear");if(clr)clr.addEventListener("click",function(){pf={flag:"all",exp:"all",jlpt:"all",field:"all"};showList();});
 $$("#shareContent [data-pidx]").forEach(function(el){el.addEventListener("click",function(){
-var c=list[parseInt(el.getAttribute("data-pidx"),10)];
+var c=view[parseInt(el.getAttribute("data-pidx"),10)];
 box.innerHTML='<div class="ios-wrap" style="max-width:820px">'
 +'<div class="portal-brand"><span class="portal-logo"><img src="Apex-Talent-logo.png" alt="Apex Talent"></span><span class="portal-brand-text">APEX TALENT<small>ENGINEER RECRUITMENT</small></span></div>'
 +'<button type="button" class="ios-back" id="portalBack">‹ 候補者一覧</button>'
@@ -3050,6 +3084,10 @@ $("#portalBack").addEventListener("click",function(){showList();window.scrollTo(
 });});
 }
 showList();
+var warn=document.createElement("div");warn.className="portal-warn";
+warn.innerHTML='<div class="portal-warn-card"><img src="Apex-Talent-logo.png" alt="Apex Talent"><h3>'+esc(data.portal.companyName)+' 様専用ページ</h3><p>このURLは <b>'+esc(data.portal.companyName)+'</b> 様専用です。<br>候補者の個人情報が含まれるため、URLを他の方へ共有・転送しないでください。</p><button type="button" id="portalWarnOk">OK</button></div>';
+document.body.appendChild(warn);
+document.getElementById("portalWarnOk").addEventListener("click",function(){warn.remove();});
 }catch(e){
 var msg=e.message==="link_expired"?"このリンクは期限切れです。":e.message==="link_disabled"?"このリンクは現在停止されています。":"リンクが正しくありません。";
 box.innerHTML='<div class="share-card"><div class="share-body"><h2>'+esc(msg)+'</h2><p class="sub" style="margin-top:10px">Apex Talent へお問い合わせください。</p></div></div>';
