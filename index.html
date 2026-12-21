@@ -672,7 +672,7 @@ setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()
       <span><span class="bname">APEX TALENT</span><br><span class="bsub" data-i18n="brandSub">ENGINEER RECRUITMENT</span></span>
     </a>
     <nav class="mainnav" aria-label="Main">
-      <a href="#top" data-i18n="navHome">ホーム</a>
+      <a href="#home" data-i18n="navHome">ホーム</a>
       <a href="#about" data-i18n="navAbout">私たちについて</a>
       <a href="#fields" data-i18n="navFields">分野</a>
       <a href="#clients" data-i18n="navClients">企業の皆さまへ</a>
@@ -689,7 +689,7 @@ setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
   <nav class="mobile-nav" id="mobileNav" aria-label="Menu" aria-hidden="true">
-    <a href="#top"><span class="mnum">01</span><span data-i18n="navHome">ホーム</span><span class="marr">→</span></a>
+    <a href="#home"><span class="mnum">01</span><span data-i18n="navHome">ホーム</span><span class="marr">→</span></a>
     <a href="#about"><span class="mnum">02</span><span data-i18n="navAbout">私たちについて</span><span class="marr">→</span></a>
     <a href="#fields"><span class="mnum">03</span><span data-i18n="navFields">分野</span><span class="marr">→</span></a>
     <a href="#clients"><span class="mnum">04</span><span data-i18n="navClients">企業の皆さまへ</span><span class="marr">→</span></a>
@@ -702,7 +702,7 @@ setTimeout(function(){el.classList.add("hide");setTimeout(function(){el.remove()
 
 <main id="top">
   <!-- HERO -->
-  <div class="hero">
+  <div class="hero" id="home">
     <div class="wrap hero-in">
       <div>
         <p class="kick" data-i18n="heroKick">MYANMAR ENGINEERS × JAPAN</p>
@@ -2438,8 +2438,10 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(fals
 window.addEventListener("resize",function(){if(window.innerWidth>1024)setOpen(false);});
 var header=document.querySelector("header");
 window.addEventListener("scroll",function(){header.classList.toggle("scrolled",window.scrollY>10);},{passive:true});
+/* navClickActive: underline follows tap immediately */
+$$("nav.mainnav a,#mobileNav a").forEach(function(a){a.addEventListener("click",function(){$$("nav.mainnav a,#mobileNav a").forEach(function(x){x.classList.toggle("active",x.getAttribute("href")===a.getAttribute("href"));});});});
 /* scrollspy */
-var ids=["top","about","fields","clients","candidates","jobs","process","contact"];
+var ids=["home","about","fields","clients","candidates","jobs","process","contact"];
 if("IntersectionObserver" in window){
 var spy=new IntersectionObserver(function(entries){
 entries.forEach(function(en){
