@@ -681,6 +681,12 @@ footer{background-color:var(--navy);color:#aebedd}
 /* hamburger only, no header tabs */
 nav.mainnav{display:none!important}
 .langsw{margin-left:auto}
+
+.job-actions{display:flex;align-items:stretch;gap:10px;margin-top:auto;padding-top:14px}
+.job-actions .apply-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:46px}
+.job-actions .job-share{margin-left:0;width:46px;height:46px;flex:none;align-self:stretch;border-radius:12px}
+.job-actions .job-share svg{width:20px;height:20px}
+.job{display:flex;flex-direction:column}
 </style>
 </head>
 <body>
@@ -1797,7 +1803,7 @@ grid.innerHTML=pub.map(function(j,ji){
 return '<article class="job reveal'+(jobsSeen?' in':'')+'" data-jobidx="'+ji+'"><div class="jtop"><span class="tag">'+esc(fieldLabel(j.field))+'</span>'
 +(j.sample?'<span class="tag sample">'+esc(t("jobSample"))+'</span>':'')
 +'<span class="tag navy">'+esc(j.type||"")+'</span>'
-+'<button type="button" class="job-share" data-shareidx="'+ji+'" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/><path d="M10.5 14.5c.8-3.6 3.4-6 7.5-6.8V4l5 5.2-5 5.3v-3.7c-3 .2-5.6 1.4-7.5 3.7z" fill="currentColor" stroke="none"/></svg></button></div>'
++'</div>'
 +'<h3>'+esc(jobTitle(j))+'</h3>'
 +'<div class="meta">'
 +(j.loc?'<span>📍 '+esc(t("jobLoc"))+': '+esc(j.loc)+'</span>':'')
@@ -1806,7 +1812,7 @@ return '<article class="job reveal'+(jobsSeen?' in':'')+'" data-jobidx="'+ji+'">
 +(j.exp?'<span>🛠 '+esc(t("jobExp"))+': '+esc(j.exp)+'</span>':'')
 +'</div><p class="desc">'+esc(jobDesc(j))+'</p>'
 +(jobReq(j)?'<p class="desc"><b>'+esc(t("jobReq"))+':</b> '+esc(jobReq(j))+'</p>':'')
-+'<button type="button" class="btn btn-navy btn-sm apply-btn" data-title="'+esc(jobTitle(j))+'">'+esc(t("jobApply"))+'</button></article>';
++'<div class="job-actions"><button type="button" class="btn btn-navy btn-sm apply-btn" data-title="'+esc(jobTitle(j))+'">'+esc(t("jobApply"))+'</button><button type="button" class="job-share" data-shareidx="'+ji+'" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h9a3 3 0 0 0 3-3v-2.5"/><path d="M10.5 14.5c.8-3.6 3.4-6 7.5-6.8V4l5 5.2-5 5.3v-3.7c-3 .2-5.6 1.4-7.5 3.7z" fill="currentColor" stroke="none"/></svg></button></div></article>';
 }).join("");
 if(typeof observeReveals==="function")observeReveals();
 $$(".apply-btn").forEach(function(b){b.addEventListener("click",function(e){e.stopPropagation();
