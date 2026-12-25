@@ -3563,7 +3563,9 @@ body.theme-oshogatsu .xmas-badge{background:rgba(183,28,28,.92);border-color:#c9
    '2026-12-31':{key:'newyear',badge:'🎆 HAPPY NEW YEAR 🎇',hero:'linear-gradient(160deg,#0b1b36 0%,#1a2f5e 55%,#3b2a6b 100%)',colors:['#ffd740','#ff80ab','#69f0ae','#40c4ff','#ffff8d','#ffab40'],particle:'confetti',corner:'firework',popupBg:'linear-gradient(180deg,#101d3d,#1a2f5e 60%,#ffffff 160%)',popupBadge:'🎆 HAPPY NEW YEAR 🎇',popupBadgeColor:'#ffd740',ok:'linear-gradient(90deg,#c9a45c,#ffd740)'},
    '2027-01-01':{key:'oshogatsu',badge:'🎍 あけましておめでとうございます 🎍',hero:'linear-gradient(180deg,#fff8ec 0%,#ffe9d6 55%,#ffd9c2 100%)',colors:['#d32f2f','#c9a45c','#ffffff','#f48fb1','#81c784'],particle:'petal',corner:'kadomatsu',popupBg:'linear-gradient(180deg,#fff8ec,#ffffff 60%)',popupBadge:'🎍 あけましておめでとうございます 🎍',popupBadgeColor:'#b71c1c',ok:'linear-gradient(90deg,#b71c1c,#d32f2f)'}
   };
-  var T=THEMES[d]; if(!T)return;
+  var T=THEMES[d];
+  try{var pv=new URLSearchParams(location.search).get('theme');if(pv==='xmas')T=THEMES['2026-12-25'];else if(pv==='newyear')T=THEMES['2026-12-31'];else if(pv==='oshogatsu')T=THEMES['2027-01-01'];}catch(e){}
+  if(!T)return;
   if(/#share|#admin/i.test(location.hash))return;
   var logoTree=document.getElementById('xmasTree');
   if(logoTree&&T.key!=='xmas')logoTree.innerHTML='<span style="font-size:22px">'+(T.key==='newyear'?'🎆':'🎍')+'</span>';
